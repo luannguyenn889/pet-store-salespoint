@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Shop Salespoint — Quản lý Cửa hàng Đồ dùng Thú cưng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h1>Pet Shop Salespoint</h1>
+    <nav>
+        <a th:href="@{/}">Trang chủ</a>
+        <a th:href="@{/products}">Sản phẩm</a>
+        <a th:href="@{/cart}">Giỏ hàng</a>
+        <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">Tồn kho</a>
+        <a th:href="@{/orders}">Đơn hàng</a>
+        <a th:href="@{/login}" sec:authorize="isAnonymous()">Đăng nhập</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <h2>Hệ thống Quản lý Bán hàng Cửa hàng Đồ dùng Thú cưng</h2>
+        <p>Đề tài 11 — Xây dựng bằng Java 21, Spring Boot, Salespoint Framework, MySQL (JPA/Hibernate) và Thymeleaf.</p>
+    </section>
+
+    <section class="grid">
+        <div class="card">
+            <h3>Danh mục sản phẩm</h3>
+            <p>Tra cứu thức ăn, đồ chơi, phụ kiện theo mã, tên và loại thú cưng.</p>
+            <a class="btn" th:href="@{/products}">Xem sản phẩm</a>
+        </div>
+        <div class="card">
+            <h3>Bán hàng &amp; Giỏ hàng</h3>
+            <p>Lập giỏ hàng, tính tổng tiền tự động và xác nhận thanh toán tại quầy.</p>
+            <a class="btn" th:href="@{/cart}">Mở giỏ hàng</a>
+        </div>
+        <div class="card" sec:authorize="hasRole('MANAGER')">
+            <h3>Quản lý tồn kho</h3>
+            <p>Theo dõi số lượng tồn, nhập thêm hàng và lưu lịch sử phiếu nhập.</p>
+            <a class="btn" th:href="@{/inventory}">Vào kho hàng</a>
+        </div>
+        <div class="card">
+            <h3>Lịch sử đơn hàng</h3>
+            <p>Tra cứu các hóa đơn đã bán cùng đơn giá lưu tại thời điểm giao dịch.</p>
+            <a class="btn" th:href="@{/orders}">Xem đơn hàng</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

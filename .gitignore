@@ -1,0 +1,10 @@
+# Environment variables (khong commit len Git)
+.env
+.env.*
+!.env.example
+
+# Build & IDE
+target/
+.idea/
+*.iml
+.DS_Store
