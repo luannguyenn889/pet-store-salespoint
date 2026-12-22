@@ -264,11 +264,11 @@ flowchart TB
     Repo <--> DB
 ```
 
-### 6.2 Cấu trúc package đề xuất (trong `src/main/java/org/example/petshop/`)
+### 6.2 Cấu trúc package đề xuất (trong `src/main/java/org/example/`)
 
 ```text
-org.example.petshop
-├── PetShopApplication.java          (@EnableSalespoint)
+org.example
+├── Main.java                        (@EnableSalespoint)
 ├── config/
 │   ├── SecurityConfig.java          (Phân quyền ROLE_MANAGER, ROLE_STAFF)
 │   └── DataInitializer.java         (Nạp tài khoản mẫu & 10+ sản phẩm thú cưng)
