@@ -1,0 +1,94 @@
+@startuml
+skinparam dpi 240
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #142F4C
+skinparam ArrowColor #38516B
+skinparam ArrowFontColor #163455
+skinparam ArrowFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam nodesep 38
+skinparam ranksep 46
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #EFF6FF
+skinparam classBorderColor #315B85
+skinparam componentBackgroundColor #EFF6FF
+skinparam componentBorderColor #315B85
+skinparam stateBackgroundColor #EFF6FF
+skinparam stateBorderColor #315B85
+skinparam packageStyle rectangle
+skinparam packageBorderColor #8EA7BC
+skinparam packageBackgroundColor #FAFCFF
+skinparam packageFontSize 14
+skinparam padding 5
+hide circle
+entity "Tài khoản" as U #D5F5EB {
+  * userAccountId : PK
+  --
+  username : unique
+  password
+  enabled
+}
+entity "Vai trò tài khoản" as R #D5F5EB {
+  * userAccountId : PK
+  * roleName : PK
+}
+entity "Đơn hàng" as O #D5F5EB {
+  * orderId : PK
+  --
+  userAccountIdentifier
+  dateCreated
+  orderStatus
+  paymentMethod
+}
+entity "Dòng đơn hàng" as L #D5F5EB {
+  * orderLineId : PK
+  --
+  productIdentifier
+  productName
+  quantity
+  price
+}
+entity "Sản phẩm" as P {
+  * productId : PK
+  --
+  sku : unique
+  name
+  price
+  productCategory
+  petType
+  weightGrams
+  expiryDate
+  active
+}
+entity "Nhãn sản phẩm" as C #D5F5EB {
+  * productId : PK
+  * category : PK
+}
+entity "Tồn kho" as I #D5F5EB {
+  * inventoryItemId : PK
+  --
+  productId : unique
+  quantity
+}
+entity "Phiếu nhập" as S {
+  * id : PK
+  --
+  productId
+  productSku
+  productName
+  quantityAdded
+  performedBy
+  createdAt
+  note
+}
+U ||--o{ R : có
+U ||..o{ O : người bán
+O ||--o{ L : gồm
+P ||..o{ L : hàng đã bán
+P ||--o| I : số tồn
+P ||--o{ C : có
+P ||--o{ S : nhập
+U ||..o{ S : người nhập
+@enduml

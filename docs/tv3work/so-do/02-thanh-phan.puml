@@ -1,0 +1,57 @@
+@startuml
+skinparam dpi 240
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #142F4C
+skinparam ArrowColor #38516B
+skinparam ArrowFontColor #163455
+skinparam ArrowFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam nodesep 38
+skinparam ranksep 46
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #EFF6FF
+skinparam classBorderColor #315B85
+skinparam componentBackgroundColor #EFF6FF
+skinparam componentBorderColor #315B85
+skinparam stateBackgroundColor #EFF6FF
+skinparam stateBorderColor #315B85
+skinparam packageStyle rectangle
+skinparam packageBorderColor #8EA7BC
+skinparam packageBackgroundColor #FAFCFF
+skinparam packageFontSize 14
+skinparam padding 5
+skinparam componentStyle uml2
+component "Giao diện web\nThymeleaf" as UI
+component "Spring Security" as Security
+component "Spring MVC\nCác controller" as Web
+component "Thanh toán" as Sale
+component "Sản phẩm và kho" as Stock
+component "Đơn hàng" as Orders
+component "Tài khoản hiện tại" as Current
+component "Catalog và Inventory" as Inv #D5F5EB
+component "Orders" as OM #D5F5EB
+component "User Accounts" as UA #D5F5EB
+component "Lưu trữ qua JPA" as Store
+UI ..> Web
+Web ..> Security
+Web ..> Sale
+Web ..> Orders
+Web ..> Stock
+Sale ..> Orders
+Sale ..> Stock
+Sale ..> Current
+Sale ..> OM
+Orders ..> OM
+Orders ..> Current
+Stock ..> Inv
+Stock ..> Current
+Stock ..> Store : phiếu nhập
+Security ..> UA
+Current ..> UA
+Inv ..> OM : nhận OrderCompleted
+Inv ..> Store
+OM ..> Store
+UA ..> Store
+@enduml

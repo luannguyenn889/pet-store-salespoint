@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 · Từ chối truy cập · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-form-panel error-page">
+    <div class="auth-card text-center error-card">
+        <div class="error-icon-wrap">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+            </svg>
+        </div>
+        <span class="badge badge-danger mb-2">HTTP 403 Forbidden</span>
+        <h1 class="error-title">Bạn không có quyền thực hiện thao tác này</h1>
+        <p class="text-secondary mb-6 error-desc">
+            Máy chủ đã từ chối yêu cầu truy cập trái vai trò (<code>FR-02</code>). Hãy quay lại trang chủ và chọn chức năng phù hợp với tài khoản của bạn.
+        </p>
+        <div class="flex flex-wrap gap-2 error-actions">
+            <a class="btn btn-primary" th:href="@{/}">Về trang chủ</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

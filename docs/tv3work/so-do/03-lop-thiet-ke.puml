@@ -1,0 +1,81 @@
+@startuml
+skinparam dpi 240
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #142F4C
+skinparam ArrowColor #38516B
+skinparam ArrowFontColor #163455
+skinparam ArrowFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam nodesep 38
+skinparam ranksep 46
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #EFF6FF
+skinparam classBorderColor #315B85
+skinparam componentBackgroundColor #EFF6FF
+skinparam componentBorderColor #315B85
+skinparam stateBackgroundColor #EFF6FF
+skinparam stateBorderColor #315B85
+skinparam packageStyle rectangle
+skinparam packageBorderColor #8EA7BC
+skinparam packageBackgroundColor #FAFCFF
+skinparam packageFontSize 14
+skinparam padding 5
+hide empty members
+hide circle
+skinparam classFontStyle bold
+class CheckoutService {
+  +checkout(cart: Cart, payment: PaymentMethod): Order
+}
+class OrderController {
+  +listOrders(): String
+  +showOrder(id: OrderIdentifier): String
+}
+class OrderService {
+  +createOrder(seller: UserAccount, lines: List<ValidatedLine>, payment: PaymentMethod): Order
+  +listVisibleOrders(): List<Order>
+  +getVisibleOrder(id: OrderIdentifier): Order
+}
+class CurrentUserService {
+  +requireCurrentUser(): UserAccount
+}
+class InventoryService {
+  +validate(cart: Cart): List<ValidatedLine>
+}
+interface AuthenticationManagement <<interface>> #D5F5EB {
+  +getCurrentUser(): Optional<UserAccount>
+}
+interface "OrderManagement" as OM <<interface>> #D5F5EB {
+  +save(order: Order): Order
+  +payOrder(order: Order): boolean
+  +completeOrder(order: Order): void
+  +get(id: OrderIdentifier): Optional<Order>
+}
+class UserAccount #D5F5EB {
+  +getId(): UserAccountIdentifier
+}
+class Order #D5F5EB {
+  -userAccountIdentifier: UserAccountIdentifier
+  -orderStatus: OrderStatus
+  +addOrderLine(product: Product, quantity: Quantity): OrderLine
+  +getTotal(): MonetaryAmount
+}
+class OrderLine #D5F5EB {
+  -productIdentifier: ProductIdentifier
+  -productName: String
+  -price: MonetaryAmount
+  -quantity: Quantity
+}
+OrderController ..> OrderService
+CheckoutService ..> InventoryService
+CheckoutService ..> OrderService
+CheckoutService ..> CurrentUserService
+CheckoutService ..> OM
+OrderService ..> CurrentUserService
+OrderService ..> OM
+CurrentUserService ..> AuthenticationManagement
+AuthenticationManagement ..> UserAccount
+OM ..> Order
+Order "1" *-down- "0..*" OrderLine
+@enduml

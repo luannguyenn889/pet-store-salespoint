@@ -1,54 +1,205 @@
 <!DOCTYPE html>
-<html lang="vi"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pet Shop Salespoint — Quản lý Cửa hàng Đồ dùng Thú cưng</title>
+    <title>Tổng quan · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<header>
-    <h1>Pet Shop Salespoint</h1>
-    <nav>
-        <a th:href="@{/}">Trang chủ</a>
-        <a th:href="@{/products}">Sản phẩm</a>
-        <a th:href="@{/cart}">Giỏ hàng</a>
-        <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">Tồn kho</a>
-        <a th:href="@{/orders}">Đơn hàng</a>
-        <a th:href="@{/login}" sec:authorize="isAnonymous()">Đăng nhập</a>
-    </nav>
-</header>
+<div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside th:replace="~{menu :: sidebar('home')}"></aside>
 
-<main>
-    <section class="hero">
-        <h2>Hệ thống Quản lý Bán hàng Cửa hàng Đồ dùng Thú cưng</h2>
-        <p>Đề tài 11 — Xây dựng bằng Java 21, Spring Boot, Salespoint Framework, MySQL (JPA/Hibernate) và Thymeleaf.</p>
-    </section>
+    <div class="main-wrapper">
+        <header th:replace="~{menu :: topbar('Tổng quan cửa hàng')}"></header>
 
-    <section class="grid">
-        <div class="card">
-            <h3>Danh mục sản phẩm</h3>
-            <p>Tra cứu thức ăn, đồ chơi, phụ kiện theo mã, tên và loại thú cưng.</p>
-            <a class="btn" th:href="@{/products}">Xem sản phẩm</a>
-        </div>
-        <div class="card">
-            <h3>Bán hàng &amp; Giỏ hàng</h3>
-            <p>Lập giỏ hàng, tính tổng tiền tự động và xác nhận thanh toán tại quầy.</p>
-            <a class="btn" th:href="@{/cart}">Mở giỏ hàng</a>
-        </div>
-        <div class="card" sec:authorize="hasRole('MANAGER')">
-            <h3>Quản lý tồn kho</h3>
-            <p>Theo dõi số lượng tồn, nhập thêm hàng và lưu lịch sử phiếu nhập.</p>
-            <a class="btn" th:href="@{/inventory}">Vào kho hàng</a>
-        </div>
-        <div class="card">
-            <h3>Lịch sử đơn hàng</h3>
-            <p>Tra cứu các hóa đơn đã bán cùng đơn giá lưu tại thời điểm giao dịch.</p>
-            <a class="btn" th:href="@{/orders}">Xem đơn hàng</a>
-        </div>
-    </section>
-</main>
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <div class="welcome-title">
+                        Xin chào, <span th:text="${username}">user</span>
+                    </div>
+                    <p class="page-subtitle">
+                        <span sec:authorize="hasRole('MANAGER')">Quản lý cửa hàng — Toàn quyền danh mục sản phẩm, nhập kho và tra cứu đơn hàng.</span>
+                        <span sec:authorize="hasRole('STAFF')">Nhân viên bán hàng — Tra cứu sản phẩm, tồn kho, lập giỏ hàng và bán hàng tại quầy.</span>
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a th:href="@{/products}" class="btn btn-outline">Xem sản phẩm</a>
+                    <a th:href="@{/orders}" class="btn btn-outline">Tra cứu đơn hàng</a>
+                </div>
+            </div>
+
+            <!-- Integration Status Banner -->
+            <div class="alert alert-info mb-6" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+                <div>
+                    <strong>Trạng thái phân hệ:</strong> Đăng nhập (<code>FR-01</code>) &amp; Phân quyền (<code>FR-02</code>) đã hoạt động. Các số liệu thống kê doanh thu/tồn kho sẽ tự động cập nhật sau khi tích hợp phân hệ sản phẩm, kho (TV1) và bán hàng (TV2).
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <section class="kpi-grid" aria-label="Tổng quan trạng thái các phân hệ">
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Xác thực (FR-01)</span>
+                        <span class="kpi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value kpi-value-sm">Sẵn sàng</div>
+                    <div class="kpi-meta">Salespoint UserAccount · BCrypt</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Phân quyền (FR-02)</span>
+                        <span class="kpi-icon orange" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value kpi-value-sm" sec:authorize="hasRole('MANAGER')">MANAGER</div>
+                    <div class="kpi-value kpi-value-sm" sec:authorize="hasRole('STAFF')">STAFF</div>
+                    <div class="kpi-meta">Spring Security · HTTP 403</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Sản phẩm &amp; Tồn kho</span>
+                        <span class="kpi-icon warning" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value kpi-value-sm">Chờ tích hợp</div>
+                    <div class="kpi-meta">FR-03 → FR-06 (TV1)</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Bán hàng &amp; Đơn hàng</span>
+                        <span class="kpi-icon danger" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value kpi-value-sm">Chờ tích hợp</div>
+                    <div class="kpi-meta">FR-07 → FR-12 (TV2)</div>
+                </div>
+            </section>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Chức năng theo vai trò hiện tại</h2>
+                        <span class="badge badge-teal" sec:authorize="hasRole('MANAGER')">ROLE_MANAGER</span>
+                        <span class="badge badge-orange" sec:authorize="hasRole('STAFF')">ROLE_STAFF</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions">
+                            <a class="quick-action-tile" th:href="@{/products}">
+                                <span class="kpi-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+                                </span>
+                                <div>
+                                    <div class="quick-action-title">Danh mục sản phẩm</div>
+                                    <div class="product-meta">FR-03 · Xem &amp; tìm kiếm</div>
+                                </div>
+                            </a>
+
+                            <a class="quick-action-tile" th:href="@{/products/new}" sec:authorize="hasRole('MANAGER')">
+                                <span class="kpi-icon orange" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                </span>
+                                <div>
+                                    <div class="quick-action-title">Thêm sản phẩm</div>
+                                    <div class="product-meta">FR-04 · Chỉ Quản lý</div>
+                                </div>
+                            </a>
+
+                            <a class="quick-action-tile" th:href="@{/inventory}">
+                                <span class="kpi-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                                </span>
+                                <div>
+                                    <div class="quick-action-title">Xem tồn kho</div>
+                                    <div class="product-meta">FR-05 · UniqueInventory</div>
+                                </div>
+                            </a>
+
+                            <a class="quick-action-tile" th:href="@{/inventory/restock}" sec:authorize="hasRole('MANAGER')">
+                                <span class="kpi-icon orange" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                                </span>
+                                <div>
+                                    <div class="quick-action-title">Nhập hàng</div>
+                                    <div class="product-meta">FR-06 · Chỉ Quản lý</div>
+                                </div>
+                            </a>
+
+                            <a class="quick-action-tile" th:href="@{/cart}" sec:authorize="hasRole('STAFF')">
+                                <span class="kpi-icon orange" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                                </span>
+                                <div>
+                                    <div class="quick-action-title">Bán hàng tại quầy</div>
+                                    <div class="product-meta">FR-07 → FR-09 · Chỉ Nhân viên</div>
+                                </div>
+                            </a>
+
+                            <a class="quick-action-tile" th:href="@{/orders}">
+                                <span class="kpi-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+                                </span>
+                                <div>
+                                    <div class="quick-action-title">Lịch sử đơn hàng</div>
+                                    <div class="product-meta">FR-12 · Theo phân quyền</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Quyền truy cập của bạn</h2>
+                    </div>
+                    <div class="card-body permission-list">
+                        <div class="flex justify-between items-center">
+                            <span>Xem danh mục &amp; tồn kho</span>
+                            <span class="badge badge-success">Cho phép</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Thêm / sửa / ngừng bán sản phẩm</span>
+                            <span class="badge badge-success" sec:authorize="hasRole('MANAGER')">Cho phép</span>
+                            <span class="badge badge-danger" sec:authorize="hasRole('STAFF')">Chặn (403)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Nhập hàng vào kho</span>
+                            <span class="badge badge-success" sec:authorize="hasRole('MANAGER')">Cho phép</span>
+                            <span class="badge badge-danger" sec:authorize="hasRole('STAFF')">Chặn (403)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Lập giỏ hàng &amp; thanh toán</span>
+                            <span class="badge badge-danger" sec:authorize="hasRole('MANAGER')">Chặn (403)</span>
+                            <span class="badge badge-success" sec:authorize="hasRole('STAFF')">Cho phép</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Tra cứu đơn hàng</span>
+                            <span class="badge badge-teal" sec:authorize="hasRole('MANAGER')">Tất cả đơn</span>
+                            <span class="badge badge-orange" sec:authorize="hasRole('STAFF')">Đơn của tôi</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:replace="~{menu :: drawerScript}"></script>
 </body>
 </html>

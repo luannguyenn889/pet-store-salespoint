@@ -1,0 +1,33 @@
+@startuml
+skinparam dpi 240
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #142F4C
+skinparam ArrowColor #38516B
+skinparam ArrowFontColor #163455
+skinparam ArrowFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam nodesep 38
+skinparam ranksep 46
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #EFF6FF
+skinparam classBorderColor #315B85
+skinparam componentBackgroundColor #EFF6FF
+skinparam componentBorderColor #315B85
+skinparam stateBackgroundColor #EFF6FF
+skinparam stateBorderColor #315B85
+skinparam packageStyle rectangle
+skinparam packageBorderColor #8EA7BC
+skinparam packageBackgroundColor #FAFCFF
+skinparam packageFontSize 14
+skinparam padding 5
+hide empty description
+state "Đơn mới tạo\nOPEN" as OPEN
+state "Đã thanh toán\nPAID" as PAID
+state "Đã hoàn tất\nCOMPLETED" as COMPLETED #D5F5EB
+[*] --> OPEN
+OPEN --> PAID : payOrder()\n[đã chọn phương thức thanh toán]
+PAID --> COMPLETED : completeOrder()\n[đủ tồn kho] / cập nhật kho
+COMPLETED --> [*]
+@enduml

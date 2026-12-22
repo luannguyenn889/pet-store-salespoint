@@ -86,12 +86,18 @@ mvn test
 
 ---
 
-## 5. Tài khoản Demo (Dự kiến trong `DataInitializer`)
+## 5. Đăng nhập thử với FR-01 và FR-02
 
-| Vai trò | Tên đăng nhập | Mật khẩu | Quyền hạn |
-| :--- | :--- | :--- | :--- |
-| Quản lý cửa hàng (`ROLE_MANAGER`) | `manager` | `123` | Quản lý sản phẩm, nhập kho, bán hàng, xem toàn bộ đơn hàng |
-| Nhân viên bán hàng (`ROLE_STAFF`) | `staff` | `123` | Xem/lọc sản phẩm, xem tồn kho, lập giỏ hàng, bán hàng, xem đơn của mình |
+Từ thư mục `petshopsalepoint`, chạy trong PowerShell với Java 21 và Maven.
+
+```powershell
+$env:DEMO_PASSWORD = Read-Host "Nhập mật khẩu tạm cho tài khoản mẫu"
+mvn spring-boot:run "-Dspring-boot.run.useTestClasspath=true" "-Dspring-boot.run.profiles=demo,localdemo"
+```
+
+Mở [trang đăng nhập](http://127.0.0.1:8080/login). Dùng `manager` để thử quyền quản lý, `staff` hoặc `staff2` để thử quyền nhân viên. Cả ba dùng mật khẩu vừa đặt. Hồ sơ `localdemo` dùng H2 trong bộ nhớ, dữ liệu mất khi dừng ứng dụng. Chỉ dùng mật khẩu thử nghiệm.
+
+Khi chạy MySQL theo mục 4.3, mặc định ứng dụng không tạo tài khoản mẫu. Xem [lộ trình, kiểm thử và cách tích hợp FR-01, FR-02](docs/tv3work/FR01_FR02.md).
 
 ---
 

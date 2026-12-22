@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-page">
+    <!-- Left Brand Panel -->
+    <aside class="auth-hero">
+        <div class="flex items-center gap-3">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/>
+                    <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="auth-brand-title">Pet Shop Salespoint</div>
+                <div class="auth-brand-subtitle">Quản lý Bán hàng Đồ dùng Thú cưng</div>
+            </div>
+        </div>
+
+        <div class="auth-hero-content">
+            <span class="badge auth-hero-badge">Đề tài 11 · OOSE · Salespoint 10</span>
+            <h1 class="auth-hero-title">Bán hàng nhanh tại quầy, kiểm soát kho &amp; hạn dùng chính xác.</h1>
+            <p class="auth-hero-desc">
+                Hệ thống phân quyền chặt chẽ giữa Quản lý cửa hàng và Nhân viên bán hàng, đồng bộ tồn kho an toàn giao dịch và lưu cố định đơn giá hóa đơn trên MySQL.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <div class="auth-stat-card">
+                    <div class="auth-stat-value">≤ 5 thao tác</div>
+                    <div class="auth-stat-label">Hoàn tất đơn tại quầy</div>
+                </div>
+                <div class="auth-stat-card">
+                    <div class="auth-stat-value">BCrypt &amp; RBAC</div>
+                    <div class="auth-stat-label">Kiểm tra quyền phía server</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-hero-footer">
+            Pet Shop Salespoint · Spring Security &amp; Salespoint User Accounts
+        </div>
+    </aside>
+
+    <!-- Right Form Panel -->
+    <main class="auth-form-panel">
+        <div class="auth-card">
+            <div class="mb-6">
+                <h2 class="auth-heading">Đăng nhập</h2>
+                <p class="text-secondary auth-subheading">Nhập tài khoản nội bộ để bắt đầu ca làm việc.</p>
+            </div>
+
+            <div class="alert alert-danger mb-4" role="alert" th:if="${param.error}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span>Không thể đăng nhập. Vui lòng kiểm tra thông tin tài khoản.</span>
+            </div>
+
+            <div class="alert alert-success mb-4" role="status" th:if="${param.logout}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span>Bạn đã đăng xuất thành công khỏi hệ thống.</span>
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="username">Tên đăng nhập <span class="required">*</span></label>
+                    <input class="form-control" type="text" id="username" name="username"
+                           autocomplete="username" placeholder="VD: manager hoặc staff" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Mật khẩu <span class="required">*</span></label>
+                    <div class="password-field">
+                        <input class="form-control password-input" type="password" id="password" name="password"
+                               autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                        <button type="button" id="togglePwd" class="password-toggle" aria-label="Hiện hoặc ẩn mật khẩu">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block mt-2">
+                    Đăng nhập vào hệ thống
+                </button>
+            </form>
+
+            <div class="demo-accounts">
+                <div class="text-muted fw-600 mb-2 demo-section-label">Vai trò hệ thống</div>
+                <div class="demo-list">
+                    <div class="demo-btn demo-row">
+                        <span><strong>manager</strong> — Quản lý cửa hàng</span>
+                        <span class="badge badge-teal">ROLE_MANAGER</span>
+                    </div>
+                    <div class="demo-btn demo-row">
+                        <span><strong>staff / staff2</strong> — Nhân viên bán hàng</span>
+                        <span class="badge badge-orange">ROLE_STAFF</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    (function () {
+        var btn = document.getElementById("togglePwd");
+        var input = document.getElementById("password");
+        if (btn && input) {
+            btn.addEventListener("click", function () {
+                input.type = input.type === "password" ? "text" : "password";
+            });
+        }
+    })();
+</script>
+</body>
+</html>

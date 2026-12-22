@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập — Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="auth-page">
+    <!-- Left Brand Panel -->
+    <aside class="auth-hero">
+        <div class="flex items-center gap-3">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/>
+                    <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="fw-700" style="font-size:1.1rem">Pet Shop Salespoint</div>
+                <div style="font-size:0.78rem;color:#CCFBF1">Quản lý Bán hàng Đồ dùng Thú cưng</div>
+            </div>
+        </div>
+
+        <div style="max-width:460px;position:relative;z-index:1">
+            <span class="badge" style="background:rgba(255,255,255,0.16);color:#FFFFFF;margin-bottom:1rem">Đề tài 11 · OOSE · Salespoint 10</span>
+            <h1 style="font-size:2.1rem;line-height:1.25;margin-bottom:1rem">Bán hàng nhanh tại quầy, kiểm soát kho &amp; hạn dùng chính xác.</h1>
+            <p style="color:#CCFBF1;font-size:0.95rem;margin-bottom:1.75rem">
+                Hệ thống phân quyền chặt chẽ giữa Quản lý cửa hàng và Nhân viên bán hàng, đồng bộ tồn kho an toàn giao dịch và lưu cố định đơn giá hóa đơn trên MySQL.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:0.75rem 1rem">
+                    <div class="fw-700" style="font-size:1.05rem">≤ 5 thao tác</div>
+                    <div style="font-size:0.76rem;color:#CCFBF1">Hoàn tất đơn tại quầy</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:0.75rem 1rem">
+                    <div class="fw-700" style="font-size:1.05rem">BCrypt &amp; RBAC</div>
+                    <div style="font-size:0.76rem;color:#CCFBF1">Kiểm tra quyền phía server</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size:0.8rem;color:#99F6E4;position:relative;z-index:1">
+            <a href="index.html" style="text-decoration:underline">← Quay lại danh mục màn hình thiết kế</a>
+        </div>
+    </aside>
+
+    <!-- Right Form Panel -->
+    <main class="auth-form-panel">
+        <div class="auth-card">
+            <div class="mb-6">
+                <h2 style="font-size:1.45rem;font-weight:700">Đăng nhập</h2>
+                <p class="text-secondary" style="font-size:0.88rem;margin-top:4px">Nhập tài khoản nội bộ để bắt đầu ca làm việc.</p>
+            </div>
+
+            <div id="loginError" class="alert alert-danger mb-4 hidden" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span id="loginErrorMsg">Tên đăng nhập hoặc mật khẩu không đúng.</span>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="username">Tên đăng nhập <span class="required">*</span></label>
+                    <input class="form-control" type="text" id="username" name="username" autocomplete="username" placeholder="VD: manager hoặc staff" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Mật khẩu <span class="required">*</span></label>
+                    <div style="position:relative">
+                        <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu" style="padding-right:42px" required>
+                        <button type="button" id="togglePwd" aria-label="Hiện hoặc ẩn mật khẩu"
+                                style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:4px">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block mt-2">
+                    Đăng nhập vào hệ thống
+                </button>
+            </form>
+
+            <div class="demo-accounts">
+                <div class="text-muted fw-600 mb-2" style="font-size:0.76rem;text-transform:uppercase;letter-spacing:0.05em">Tài khoản Demo (DataInitializer)</div>
+                <div class="flex flex-wrap gap-2" style="flex-direction:column">
+                    <button type="button" class="demo-btn" onclick="fillDemo('manager','123')">
+                        <span><strong>manager</strong> / 123 — Quản lý cửa hàng</span>
+                        <span class="badge badge-teal">ROLE_MANAGER</span>
+                    </button>
+                    <button type="button" class="demo-btn" onclick="fillDemo('staff','123')">
+                        <span><strong>staff</strong> / 123 — Nhân viên bán hàng</span>
+                        <span class="badge badge-orange">ROLE_STAFF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+    function fillDemo(user, pwd) {
+        document.getElementById("username").value = user;
+        document.getElementById("password").value = pwd;
+        document.getElementById("loginError").classList.add("hidden");
+    }
+
+    document.getElementById("togglePwd").addEventListener("click", function () {
+        var input = document.getElementById("password");
+        input.type = input.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var user = document.getElementById("username").value.trim();
+        var pwd = document.getElementById("password").value.trim();
+        var err = document.getElementById("loginError");
+        if (!user || !pwd) {
+            document.getElementById("loginErrorMsg").textContent = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.";
+            err.classList.remove("hidden");
+            return;
+        }
+        if (user === "staff" && pwd === "123") {
+            window.location.href = "04-pos-cart.html";
+        } else if (user === "manager" && pwd === "123") {
+            window.location.href = "02-dashboard.html";
+        } else {
+            document.getElementById("loginErrorMsg").textContent = "Tên đăng nhập hoặc mật khẩu không đúng. Hãy thử tài khoản demo bên dưới.";
+            err.classList.remove("hidden");
+        }
+    });
+</script>
+</body>
+</html>

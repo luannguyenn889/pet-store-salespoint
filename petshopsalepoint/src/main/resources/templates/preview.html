@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' · Pet Shop Salespoint'">Khu vực làm việc · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside th:replace="~{menu :: sidebar('')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{menu :: topbar(${title})}"></header>
+
+        <main class="page-content">
+            <section class="card preview-card">
+                <div class="card-header">
+                    <h2 class="card-title" th:text="${title}">Chức năng</h2>
+                    <span class="badge badge-success">Đã xác thực quyền</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-4">
+                        Tài khoản của bạn có quyền truy cập trang này theo cấu hình bảo mật <code>SecurityConfig</code>.
+                        Chức năng nghiệp vụ chi tiết sẽ hiển thị tại đây sau khi tích hợp controller tương ứng.
+                    </p>
+                    <a class="btn btn-primary" th:href="@{/}">← Về trang tổng quan</a>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:replace="~{menu :: drawerScript}"></script>
+</body>
+</html>
