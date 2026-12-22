@@ -2,7 +2,7 @@
 
 **Phạm vi** · FR-01 và FR-02 của hệ thống Pet Shop Salespoint
 
-Bộ minh chứng gồm 9 ảnh gốc, bảng so sánh quyền và liên kết mã nguồn. Có thể dùng các ảnh giao diện ở mục 6.3 của báo cáo, kết quả kiểm thử ở mục 6.4 và lịch sử Git ở phụ lục D. Mã MC dùng để nhóm tra cứu. MC-06 sử dụng hai ảnh MC-02 và MC-03.
+Bộ minh chứng gồm 10 ảnh gốc, bảng so sánh quyền và liên kết mã nguồn. Có thể dùng các ảnh giao diện ở mục 6.3 của báo cáo, kết quả kiểm thử ở mục 6.4 và lịch sử Git ở phụ lục D. Mã MC dùng để nhóm tra cứu. MC-06 sử dụng hai ảnh MC-02 và MC-03.
 
 > Trước khi công khai, kiểm tra tên đăng nhập tự điền ở MC-01, MC-04, MC-05, thanh dấu trang ở MC-07, MC-08 và phần giá trị băm ở MC-09. Nên dùng bản đã che thông tin riêng hoặc chụp lại bằng tài khoản mẫu.
 
@@ -81,7 +81,13 @@ Maven báo BUILD SUCCESS cho [AccountSecurityTest](../../petshopsalepoint/src/te
 
 ![Kết quả Maven chạy bảy ca kiểm thử trên H2](minh-chung/FR01-FR02/MC-10-ket-qua-kiem-thu-h2.png)
 
-### MC-11 · Mã nguồn đối chiếu
+### MC-11 · Mã nguồn và commit triển khai FR-01, FR-02
+
+Ngày 22/12/2026, tài khoản `luannguyenn889` ghi nhận thay đổi tại commit `de4f41b` với nội dung “feat(auth): hoàn thiện giao diện, phân quyền FR-01/FR-02 và kiểm thử”. Ảnh chụp lịch sử GitHub trên nhánh `feature/dev`.
+
+![Commit de4f41b trên nhánh feature/dev](minh-chung/FR01-FR02/MC-11-commit-fr01-fr02-de4f41b.png)
+
+#### Mã nguồn đối chiếu
 
 | Tệp | Nội dung có thể kiểm tra |
 |---|---|
@@ -92,7 +98,7 @@ Maven báo BUILD SUCCESS cho [AccountSecurityTest](../../petshopsalepoint/src/te
 
 ### MC-12 · Lịch sử đóng góp cá nhân
 
-Chưa có commit chứa mã nguồn FR-01 và FR-02 tại thời điểm lập tài liệu. Sau khi commit, bổ sung mã commit hoặc đường dẫn Git kèm phần việc thực hiện vào phụ lục D.
+Phụ lục D có thể dùng lại [ảnh commit ở MC-11](minh-chung/FR01-FR02/MC-11-commit-fr01-fr02-de4f41b.png). Đã đối chiếu commit `de4f41b` trên hai nhánh `feature/dev` và `feature/login-authorization`. Dùng `git show --stat de4f41b` để xem danh sách tệp đã thay đổi.
 
 ## 4. Kết luận
 
