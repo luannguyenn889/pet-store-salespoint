@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bán hàng &amp; Giỏ hàng · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside th:replace="~{menu :: sidebar('cart')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{menu :: topbar('Bán hàng & Giỏ hàng')}"></header>
+
+        <main class="page-content">
+            <div th:if="${successMessage}" class="alert alert-success mb-4" role="status">
+                <span th:text="${successMessage}">Thao tác thành công.</span>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger mb-4" role="alert">
+                <span th:text="${errorMessage}">Có lỗi xảy ra.</span>
+            </div>
+
+            <div class="pos-layout">
+                <!-- Left: Product Picker -->
+                <section class="card" aria-label="Danh sách sản phẩm">
+                    <div class="card-header">
+                        <h2 class="card-title">Danh sách sản phẩm</h2>
+                        <span class="badge badge-info" th:text="${#lists.size(products)} + ' sản phẩm'">0 sản phẩm</span>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(products)}" class="card-body">
+                        <p class="text-secondary">Chưa có sản phẩm nào trong danh mục. Chạy ứng dụng với profile <code>demo</code> hoặc thêm sản phẩm từ danh mục để thử giỏ hàng.</p>
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(products)}" class="pos-product-grid">
+                        <article th:each="product : ${products}"
+                                 th:with="status=${statusMap[product.id.toString()]}"
+                                 class="pos-card"
+                                 th:classappend="${status != 'ACTIVE'} ? ' disabled'">
+                            <div class="flex justify-between items-center">
+                                <span class="badge badge-success" th:if="${status == 'ACTIVE'}">Đang bán</span>
+                                <span class="badge badge-danger" th:if="${status == 'EXPIRED'}">Hết hạn</span>
+                                <span class="badge badge-danger" th:if="${status == 'DISCONTINUED'}">Ngừng bán</span>
+                            </div>
+
+                            <div class="cart-item-name" th:text="${product.name}">Tên sản phẩm</div>
+                            <div class="pos-card-price"
+                                 th:text="${#numbers.formatInteger(product.price.number.longValue(), 1, 'POINT')} + ' ₫'">
+                                50.000 ₫
+                            </div>
+
+                            <form th:action="@{/cart/add}" method="post" class="flex items-center gap-2 mt-2">
+                                <input type="hidden" name="productId" th:value="${product.id}">
+                                <input type="text" name="quantity" value="1"
+                                       class="form-control"
+                                       style="width:72px;padding:0.4rem 0.5rem;text-align:center"
+                                       aria-label="Số lượng"
+                                       th:disabled="${status != 'ACTIVE'}">
+                                <button type="submit"
+                                        class="btn btn-sm"
+                                        th:classappend="${status == 'ACTIVE'} ? ' btn-primary' : ' btn-outline'"
+                                        th:disabled="${status != 'ACTIVE'}"
+                                        th:text="${status == 'ACTIVE'} ? '+ Thêm' : 'Chặn bán'">
+                                    + Thêm
+                                </button>
+                            </form>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Right: Live Cart Panel -->
+                <aside class="card cart-panel" aria-label="Giỏ hàng hiện tại">
+                    <div class="card-header">
+                        <div class="flex items-center gap-2">
+                            <h2 class="card-title">Giỏ hàng hiện tại</h2>
+                            <span th:if="${cartCreated}" class="badge badge-success">Đang mở giỏ</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <form th:if="${!#lists.isEmpty(cartItems)}" th:action="@{/cart/clear}" method="post" class="form-inline">
+                                <button type="submit" class="btn btn-ghost btn-sm text-danger">Làm trống</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div th:if="${!cartCreated and #lists.isEmpty(cartItems)}" class="card-body text-center">
+                        <p class="text-secondary mb-4">Chưa tạo giỏ hàng cho lượt bán hiện tại.</p>
+                        <form th:action="@{/cart/create}" method="post" class="form-inline">
+                            <button type="submit" class="btn btn-primary">+ Tạo giỏ hàng mới</button>
+                        </form>
+                    </div>
+
+                    <div th:if="${cartCreated and #lists.isEmpty(cartItems)}" class="card-body text-center">
+                        <p class="text-secondary">Giỏ hàng đang trống. Chọn sản phẩm bên trái để thêm vào giỏ.</p>
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(cartItems)}" class="cart-items">
+                        <div th:each="item : ${cartItems}" class="cart-item">
+                            <div class="cart-item-info">
+                                <div class="cart-item-name" th:text="${item.productName}">Sản phẩm</div>
+                                <div class="text-muted" style="font-size:0.8rem">
+                                    Đơn giá:
+                                    <span class="tabular"
+                                          th:text="${#numbers.formatInteger(item.unitPriceVnd, 1, 'POINT')} + ' ₫'">
+                                        50.000 ₫
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-2" style="flex-wrap:wrap">
+                                    <div class="qty-control" role="group" aria-label="Tăng giảm số lượng">
+                                        <form th:action="@{/cart/decrease}" method="post" class="form-inline">
+                                            <input type="hidden" name="itemId" th:value="${item.itemId}">
+                                            <button type="submit" title="Giảm 1" aria-label="Giảm số lượng">−</button>
+                                        </form>
+                                        <span th:text="${item.quantity}">1</span>
+                                        <form th:action="@{/cart/increase}" method="post" class="form-inline">
+                                            <input type="hidden" name="itemId" th:value="${item.itemId}">
+                                            <button type="submit" title="Tăng 1" aria-label="Tăng số lượng">+</button>
+                                        </form>
+                                    </div>
+                                    <form th:action="@{/cart/update}" method="post" class="flex items-center gap-2 form-inline">
+                                        <input type="hidden" name="itemId" th:value="${item.itemId}">
+                                        <input type="text" name="quantity" th:value="${item.quantity}"
+                                               class="form-control"
+                                               style="width:58px;padding:0.28rem 0.4rem;text-align:center"
+                                               aria-label="Nhập số lượng mới">
+                                        <button type="submit" class="btn btn-outline btn-sm">Cập nhật</button>
+                                    </form>
+                                    <form th:action="@{/cart/remove}" method="post" class="form-inline">
+                                        <input type="hidden" name="itemId" th:value="${item.itemId}">
+                                        <button type="submit" class="btn btn-ghost btn-sm text-danger">Xóa</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="pos-card-price"
+                                 th:text="${#numbers.formatInteger(item.subtotalVnd, 1, 'POINT')} + ' ₫'">
+                                100.000 ₫
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body" style="border-top:1px solid var(--color-border);background:var(--color-surface-muted);border-bottom-left-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)">
+                        <div class="summary-line">
+                            <span>Tổng số lượng</span>
+                            <span class="tabular fw-600" th:text="${totalQuantity} + ' sản phẩm'">0 sản phẩm</span>
+                        </div>
+                        <div class="summary-total">
+                            <span>Tổng cộng</span>
+                            <span class="tabular text-primary"
+                                  th:text="${#numbers.formatInteger(totalVnd, 1, 'POINT')} + ' ₫'">
+                                0 ₫
+                            </span>
+                        </div>
+                        <div class="text-muted text-center mt-2" style="font-size:0.75rem">
+                            Thành tiền từng dòng và tổng giỏ được tính lại phía máy chủ (<code>BR-04</code>).
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:replace="~{menu :: drawerScript}"></script>
+</body>
+</html>
