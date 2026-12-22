@@ -110,25 +110,24 @@
                                     </span>
                                 </div>
                                 <div class="flex items-center gap-2 mt-2" style="flex-wrap:wrap">
-                                    <div class="qty-control" role="group" aria-label="Tăng giảm số lượng">
+                                    <div class="qty-control" role="group" aria-label="Tăng giảm hoặc nhập số lượng">
                                         <form th:action="@{/cart/decrease}" method="post" class="form-inline">
                                             <input type="hidden" name="itemId" th:value="${item.itemId}">
                                             <button type="submit" title="Giảm 1" aria-label="Giảm số lượng">−</button>
                                         </form>
-                                        <span th:text="${item.quantity}">1</span>
+                                        <form th:action="@{/cart/update}" method="post" class="form-inline">
+                                            <input type="hidden" name="itemId" th:value="${item.itemId}">
+                                            <input type="text" name="quantity" th:value="${item.quantity}"
+                                                   onchange="this.form.submit()"
+                                                   style="width:46px;height:28px;border:none;border-left:1px solid var(--color-border-strong);border-right:1px solid var(--color-border-strong);text-align:center;font-size:0.85rem;font-weight:600;background:var(--color-surface);color:var(--color-text)"
+                                                   title="Nhập số lượng mới rồi nhấn Enter"
+                                                   aria-label="Nhập số lượng mới">
+                                        </form>
                                         <form th:action="@{/cart/increase}" method="post" class="form-inline">
                                             <input type="hidden" name="itemId" th:value="${item.itemId}">
                                             <button type="submit" title="Tăng 1" aria-label="Tăng số lượng">+</button>
                                         </form>
                                     </div>
-                                    <form th:action="@{/cart/update}" method="post" class="flex items-center gap-2 form-inline">
-                                        <input type="hidden" name="itemId" th:value="${item.itemId}">
-                                        <input type="text" name="quantity" th:value="${item.quantity}"
-                                               class="form-control"
-                                               style="width:58px;padding:0.28rem 0.4rem;text-align:center"
-                                               aria-label="Nhập số lượng mới">
-                                        <button type="submit" class="btn btn-outline btn-sm">Cập nhật</button>
-                                    </form>
                                     <form th:action="@{/cart/remove}" method="post" class="form-inline">
                                         <input type="hidden" name="itemId" th:value="${item.itemId}">
                                         <button type="submit" class="btn btn-ghost btn-sm text-danger">Xóa</button>
