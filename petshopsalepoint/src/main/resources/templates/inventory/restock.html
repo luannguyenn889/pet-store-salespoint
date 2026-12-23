@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhập hàng vào kho · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside th:replace="~{menu :: sidebar('restock')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{menu :: topbar('Nhập hàng vào kho')}"></header>
+
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <div class="fw-700" style="font-size:1.15rem">Ghi nhận phiếu nhập thêm hàng (FR-06)</div>
+                    <p class="page-subtitle">
+                        Cập nhật cộng dồn vào <code>UniqueInventory</code> và tự động lưu phiếu <code>StockReceipt</code> trong cùng giao dịch (<code>BR-01</code>, <code>BR-12</code>).
+                    </p>
+                </div>
+                <a th:href="@{/inventory}" class="btn btn-outline btn-sm">← Xem tồn kho</a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger mb-4" role="alert">
+                <span th:text="${errorMessage}">Lỗi nhập kho</span>
+            </div>
+
+            <div class="dashboard-grid">
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Phiếu nhập hàng mới</h2>
+                        <span class="badge badge-teal">ROLE_MANAGER</span>
+                    </div>
+                    <form method="post" th:action="@{/inventory/restock}">
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label" for="productId">Chọn sản phẩm <span class="required">*</span></label>
+                                <select class="form-control" id="productId" name="productId" required>
+                                    <option value="">-- Chọn sản phẩm cần nhập --</option>
+                                    <option th:each="p : ${products}"
+                                            th:value="${p.id}"
+                                            th:selected="${selectedProductId != null and selectedProductId == p.id.toString()}"
+                                            th:text="${p.sku + ' — ' + p.name + ' (Tồn hiện tại: ' + (stockMap[p.id.toString()] != null ? stockMap[p.id.toString()] : 0) + ')'}">
+                                        CAT-01 — Thức ăn mèo (Tồn hiện tại: 2)
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="quantity">Số lượng nhập thêm <span class="required">*</span></label>
+                                <input class="form-control tabular" id="quantity" name="quantity" type="number" min="1" step="1" value="10" required>
+                                <span class="form-hint">Phải là số nguyên dương lớn hơn 0 (BR-01).</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="note">Ghi chú phiếu nhập</label>
+                                <textarea class="form-control" id="note" name="note" rows="3"
+                                          placeholder="VD: Nhập lô mới tháng 12, kiểm tra đủ hạn sử dụng..."></textarea>
+                            </div>
+
+                            <div class="flex gap-2" style="justify-content:flex-end;margin-top:1.25rem">
+                                <a th:href="@{/inventory}" class="btn btn-outline">Hủy</a>
+                                <button type="submit" class="btn btn-primary">Xác nhận nhập kho</button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Phiếu nhập gần đây</h2>
+                        <a th:href="@{/inventory(tab='history')}" class="btn btn-outline btn-sm">Xem tất cả</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>Mã phiếu</th>
+                                <th>Sản phẩm</th>
+                                <th class="text-center">SL</th>
+                                <th>Người nhập</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(recentReceipts)}">
+                                <td colspan="4" class="text-center text-muted" style="padding:1.5rem">Chưa có phiếu nhập nào.</td>
+                            </tr>
+                            <tr th:each="r, stat : ${recentReceipts}" th:if="${stat.index < 8}">
+                                <td class="mono fw-600" th:text="'#PN-' + ${r.id}">#PN-1</td>
+                                <td>
+                                    <div class="fw-600" th:text="${r.productName}">Thức ăn mèo</div>
+                                    <div class="mono text-muted" style="font-size:0.74rem" th:text="${r.productSku + ' · ' + #temporals.format(r.createdAt, 'dd/MM/yyyy HH:mm')}">CAT-01</div>
+                                </td>
+                                <td class="text-center"><span class="badge badge-success tabular" th:text="'+' + ${r.quantityAdded}">+10</span></td>
+                                <td th:text="${r.performedBy}">manager</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:replace="~{menu :: drawerScript}"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@ public class SecurityConfig {
                         .requestMatchers("/login", "/css/**", "/error").permitAll()
                         .requestMatchers("/products/new", "/products/*/edit", "/inventory/restock")
                             .hasRole("MANAGER")
-                        .requestMatchers(HttpMethod.GET, "/", "/products", "/inventory", "/orders", "/orders/*")
+                        .requestMatchers(HttpMethod.GET, "/", "/products", "/products/*", "/inventory", "/orders", "/orders/*")
                             .hasAnyRole("MANAGER", "STAFF")
                         .requestMatchers(HttpMethod.POST, "/products", "/products/*/edit", "/products/*/deactivate")
                             .hasRole("MANAGER")

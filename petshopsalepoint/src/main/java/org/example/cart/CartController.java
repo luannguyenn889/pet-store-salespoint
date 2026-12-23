@@ -2,10 +2,13 @@ package org.example.cart;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpSession;
-import org.salespointframework.catalog.Product;
+import org.example.catalog.PetProduct;
+import org.example.catalog.PetType;
+import org.example.inventory.InventoryService;
 import org.salespointframework.catalog.Product.ProductIdentifier;
 import org.salespointframework.order.Cart;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,9 +30,11 @@ public class CartController {
     static final String SESSION_CART_CREATED = "cartCreated";
 
     private final CartService cartService;
+    private final InventoryService inventoryService;
 
-    public CartController(CartService cartService) {
+    public CartController(CartService cartService, InventoryService inventoryService) {
         this.cartService = cartService;
+        this.inventoryService = inventoryService;
     }
 
     @ModelAttribute("cart")
@@ -38,15 +43,25 @@ public class CartController {
     }
 
     @GetMapping
-    String viewCart(@ModelAttribute("cart") Cart cart, HttpSession session, Model model) {
-        List<Product> products = cartService.listProducts();
+    String viewCart(@ModelAttribute("cart") Cart cart,
+                    @RequestParam(value = "keyword", required = false) String keyword,
+                    @RequestParam(value = "petType", required = false) String rawPetType,
+                    HttpSession session,
+                    Model model) {
+        PetType selectedPetType = parsePetType(rawPetType);
+        List<PetProduct> products = cartService.searchProducts(keyword, selectedPetType);
+        Map<String, Integer> stockMap = inventoryService.getStockByProductId();
         Map<String, String> statusMap = new HashMap<>();
-        for (Product product : products) {
+
+        for (PetProduct product : products) {
             String key = product.getId().toString();
+            int stock = stockMap.getOrDefault(key, 0);
             if (cartService.isDiscontinued(product)) {
                 statusMap.put(key, "DISCONTINUED");
             } else if (cartService.isExpired(product)) {
                 statusMap.put(key, "EXPIRED");
+            } else if (stock <= 0) {
+                statusMap.put(key, "OUT_OF_STOCK");
             } else {
                 statusMap.put(key, "ACTIVE");
             }
@@ -55,7 +70,11 @@ public class CartController {
         boolean cartCreated = Boolean.TRUE.equals(session.getAttribute(SESSION_CART_CREATED));
         model.addAttribute("cartCreated", cartCreated);
         model.addAttribute("products", products);
+        model.addAttribute("stockMap", stockMap);
         model.addAttribute("statusMap", statusMap);
+        model.addAttribute("petTypes", PetType.values());
+        model.addAttribute("keyword", keyword == null ? "" : keyword.trim());
+        model.addAttribute("selectedPetType", selectedPetType == null ? "ALL" : selectedPetType.name());
         model.addAttribute("cartItems", cartService.toViewItems(cart));
         model.addAttribute("totalQuantity", cartService.calculateTotalQuantity(cart));
         model.addAttribute("totalVnd", cartService.calculateTotalVnd(cart));
@@ -152,5 +171,16 @@ public class CartController {
         cartService.clearCart(cart);
         redirectAttributes.addFlashAttribute("successMessage", "Đã làm trống giỏ hàng.");
         return "redirect:/cart";
+    }
+
+    private static PetType parsePetType(String rawPetType) {
+        if (rawPetType == null || rawPetType.isBlank() || "ALL".equalsIgnoreCase(rawPetType.trim())) {
+            return null;
+        }
+        try {
+            return PetType.valueOf(rawPetType.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 }

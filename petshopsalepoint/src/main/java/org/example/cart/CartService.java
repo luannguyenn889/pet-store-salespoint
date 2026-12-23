@@ -1,7 +1,11 @@
 package org.example.cart;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import org.example.catalog.CatalogService;
+import org.example.catalog.PetProduct;
+import org.example.catalog.PetType;
 import org.salespointframework.catalog.Catalog;
 import org.salespointframework.catalog.Product;
 import org.salespointframework.catalog.Product.ProductIdentifier;
@@ -16,21 +20,33 @@ public class CartService {
     public static final String CATEGORY_EXPIRED = "EXPIRED";
 
     private final Catalog<Product> catalog;
+    private final CatalogService catalogService;
 
-    public CartService(Catalog<Product> catalog) {
+    public CartService(Catalog<Product> catalog, CatalogService catalogService) {
         this.catalog = catalog;
+        this.catalogService = catalogService;
     }
 
     public List<Product> listProducts() {
         return catalog.findAll().toList();
     }
 
+    public List<PetProduct> searchProducts(String keyword, PetType petType) {
+        return catalogService.searchProducts(keyword, null, petType, null);
+    }
+
     public boolean isDiscontinued(Product product) {
+        if (product instanceof PetProduct petProduct) {
+            return !petProduct.isActive();
+        }
         return product.getCategories().stream()
                 .anyMatch(CATEGORY_DISCONTINUED::equalsIgnoreCase);
     }
 
     public boolean isExpired(Product product) {
+        if (product instanceof PetProduct petProduct) {
+            return petProduct.isExpired(LocalDate.now());
+        }
         return product.getCategories().stream()
                 .anyMatch(CATEGORY_EXPIRED::equalsIgnoreCase);
     }
@@ -97,7 +113,7 @@ public class CartService {
                 .orElseThrow(() -> new CartValidationException("Không tìm thấy sản phẩm trong giỏ hàng."));
         int currentQuantity = existing.getQuantity().getAmount().intValueExact();
         if (currentQuantity <= 1) {
-            throw new CartValidationException("Số lượng tối thiểu là 1. Nhấn Xóa để bỏ sản phẩm khỏi giỏ.");
+            throw new CartValidationException("Số lượng tối thiểu là 1. Nhấn biểu tượng xóa để bỏ sản phẩm khỏi giỏ.");
         }
         return cart.addOrUpdateItem(existing.getProduct(), Quantity.of(-1))
                 .orElseThrow(() -> new CartValidationException("Không thể giảm số lượng trong giỏ hàng."));

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${editMode ? 'Cập nhật Sản phẩm' : 'Thêm Sản phẩm mới'} + ' · Pet Shop Salespoint'">Sản phẩm · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside th:replace="~{menu :: sidebar(${editMode ? 'products' : 'products-new'})}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{menu :: topbar(${editMode ? 'Cập nhật Sản phẩm' : 'Thêm Sản phẩm mới'})}"></header>
+
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <div class="fw-700" style="font-size:1.15rem"
+                         th:text="${editMode ? 'Chỉnh sửa thông tin sản phẩm' : 'Tạo sản phẩm đồ dùng thú cưng mới'}">Tạo sản phẩm</div>
+                    <p class="page-subtitle">
+                        Mã SKU phải là duy nhất, giá bán &gt; 0 và nhóm <strong>Thức ăn</strong> bắt buộc có hạn sử dụng (<code>FR-04</code>, <code>BR-11</code>).
+                    </p>
+                </div>
+                <a th:href="@{/products}" class="btn btn-outline btn-sm">← Quay lại danh mục</a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger mb-4" role="alert">
+                <span th:text="${errorMessage}">Lỗi dữ liệu</span>
+            </div>
+
+            <section class="card" style="max-width:760px">
+                <div class="card-header">
+                    <h2 class="card-title" th:text="${editMode ? 'Thông tin chỉnh sửa' : 'Thông tin sản phẩm mới'}">Thông tin sản phẩm</h2>
+                    <span class="badge badge-teal">ROLE_MANAGER</span>
+                </div>
+                <form method="post"
+                      th:action="${editMode ? '/products/' + productId + '/edit' : '/products'}"
+                      th:object="${productForm}">
+                    <div class="card-body">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="sku">Mã SKU <span class="required">*</span></label>
+                                <input class="form-control mono" id="sku" th:field="*{sku}" placeholder="VD: CAT-01" required>
+                                <span class="form-hint">Không trùng lặp trong hệ thống (tự chuẩn hóa chữ in hoa).</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="priceVnd">Giá bán (VND) <span class="required">*</span></label>
+                                <input class="form-control tabular" id="priceVnd" type="number" min="1" step="1000"
+                                       th:field="*{priceVnd}" placeholder="50000" required>
+                                <span class="form-hint">Số nguyên dương lớn hơn 0.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="name">Tên sản phẩm <span class="required">*</span></label>
+                            <input class="form-control" id="name" th:field="*{name}" placeholder="VD: Thức ăn hạt mèo Royal Canin Indoor" required>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="productCategory">Nhóm sản phẩm <span class="required">*</span></label>
+                                <select class="form-control" id="productCategory" th:field="*{productCategory}" required>
+                                    <option th:each="cat : ${categories}" th:value="${cat.name()}" th:text="${cat.label}">Thức ăn</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="petType">Loại thú cưng <span class="required">*</span></label>
+                                <select class="form-control" id="petType" th:field="*{petType}" required>
+                                    <option th:each="pet : ${petTypes}" th:value="${pet.name()}" th:text="${pet.label}">Mèo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="weightGrams">Khối lượng tịnh (gram)</label>
+                                <input class="form-control tabular" id="weightGrams" type="number" min="1"
+                                       th:field="*{weightGrams}" placeholder="1000">
+                                <span class="form-hint">Để trống nếu không áp dụng; nếu nhập phải &gt; 0.</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="expiryDate">Hạn sử dụng <span id="expReq" class="required">*</span></label>
+                                <input class="form-control" id="expiryDate" type="date" th:field="*{expiryDate}">
+                                <span class="form-hint" id="expHint">Bắt buộc với nhóm Thức ăn (FOOD); Đồ chơi/Phụ kiện có thể để trống.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="description">Mô tả sản phẩm</label>
+                            <textarea class="form-control" id="description" rows="3" th:field="*{description}"
+                                      placeholder="Mô tả quy cách, thành phần hoặc lưu ý sử dụng..."></textarea>
+                        </div>
+
+                        <div class="flex gap-2" style="justify-content:flex-end;margin-top:1.25rem">
+                            <a th:href="@{/products}" class="btn btn-outline">Hủy</a>
+                            <button type="submit" class="btn btn-primary"
+                                    th:text="${editMode ? 'Lưu thay đổi' : 'Tạo sản phẩm'}">Lưu</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:replace="~{menu :: drawerScript}"></script>
+<script>
+    (function () {
+        var catSelect = document.getElementById("productCategory");
+        var expReq = document.getElementById("expReq");
+        function syncExpiryHint() {
+            if (!catSelect || !expReq) return;
+            expReq.style.display = catSelect.value === "FOOD" ? "inline" : "none";
+        }
+        if (catSelect) {
+            catSelect.addEventListener("change", syncExpiryHint);
+            syncExpiryHint();
+        }
+    })();
+</script>
+</body>
+</html>

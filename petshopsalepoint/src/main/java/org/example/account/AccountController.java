@@ -30,13 +30,9 @@ class AccountController {
 
     // Replace each preview mapping when its business controller is integrated.
     private static final Map<String, String> PREVIEWS = Map.of(
-            "/products", "Danh mục sản phẩm",
-            "/products/new", "Thêm sản phẩm",
-            "/inventory", "Tồn kho",
-            "/inventory/restock", "Nhập hàng",
             "/orders", "Lịch sử đơn hàng");
 
-    @GetMapping({"/products", "/products/new", "/inventory", "/inventory/restock", "/orders"})
+    @GetMapping("/orders")
     String preview(HttpServletRequest request, Model model) {
         model.addAttribute("title", PREVIEWS.get(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE)));
         return "preview";

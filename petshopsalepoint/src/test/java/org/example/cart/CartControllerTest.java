@@ -1,8 +1,8 @@
 package org.example.cart;
 
+import org.example.catalog.PetProduct;
+import org.example.catalog.PetProductCatalog;
 import org.junit.jupiter.api.Test;
-import org.salespointframework.catalog.Catalog;
-import org.salespointframework.catalog.Product;
 import org.salespointframework.order.Cart;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -13,9 +13,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -27,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class CartControllerTest {
     @Autowired MockMvc mvc;
-    @Autowired Catalog<Product> catalog;
+    @Autowired PetProductCatalog catalog;
 
     private MockHttpSession login(String username) throws Exception {
         return (MockHttpSession) mvc.perform(post("/login").with(csrf())
@@ -37,18 +40,15 @@ class CartControllerTest {
                 .andReturn().getRequest().getSession(false);
     }
 
-    private Product findProductByName(String name) {
-        return catalog.findAll().stream()
-                .filter(p -> name.equals(p.getName()))
-                .findFirst()
-                .orElseThrow();
+    private PetProduct findBySku(String sku) {
+        return catalog.findBySkuIgnoreCase(sku).orElseThrow();
     }
 
     @Test
     void addTwoItemsCalculatesServerTotalAndRemovesSecondItem() throws Exception {
         var session = login("staff");
-        var catFood = findProductByName("Thức ăn mèo CAT-01"); // 50.000
-        var dogTreat = findProductByName("Bánh thưởng chó DOG-02"); // 20.000
+        var catFood = findBySku("CAT-01"); // 50.000
+        var dogTreat = findBySku("DOG-02"); // 20.000
 
         mvc.perform(post("/cart/add").session(session).with(csrf())
                         .param("productId", catFood.getId().toString())
@@ -88,7 +88,7 @@ class CartControllerTest {
     @Test
     void updateQuantitySetsExactAmountFromFourToThree() throws Exception {
         var session = login("staff");
-        var catFood = findProductByName("Thức ăn mèo CAT-01"); // 50.000
+        var catFood = findBySku("CAT-01"); // 50.000
 
         mvc.perform(post("/cart/add").session(session).with(csrf())
                         .param("productId", catFood.getId().toString())
@@ -115,7 +115,7 @@ class CartControllerTest {
     @Test
     void rejectsZeroNegativeDecimalAndNonNumericQuantities() throws Exception {
         var session = login("staff");
-        var catFood = findProductByName("Thức ăn mèo CAT-01");
+        var catFood = findBySku("CAT-01");
 
         for (String invalidQty : new String[]{"0", "-2", "1.5", "abc", ""}) {
             mvc.perform(post("/cart/add").session(session).with(csrf())
@@ -151,10 +151,10 @@ class CartControllerTest {
     }
 
     @Test
-    void rejectsExpiredAndDiscontinuedProducts() throws Exception {
+    void rejectsExpiredAndDiscontinuedPetProducts() throws Exception {
         var session = login("staff");
-        var expired = findProductByName("Pate mèo hết hạn (mẫu)");
-        var discontinued = findProductByName("Vòng cổ ngừng bán (mẫu)");
+        var expired = findBySku("CAT-EXP-01");
+        var discontinued = findBySku("ACC-BIRD-01");
 
         mvc.perform(post("/cart/add").session(session).with(csrf())
                         .param("productId", expired.getId().toString())
@@ -176,7 +176,7 @@ class CartControllerTest {
     @Test
     void ignoresTamperedClientTotalParameter() throws Exception {
         var session = login("staff");
-        var catFood = findProductByName("Thức ăn mèo CAT-01"); // 50.000
+        var catFood = findBySku("CAT-01"); // 50.000
 
         mvc.perform(post("/cart/add").session(session).with(csrf())
                         .param("productId", catFood.getId().toString())
@@ -192,7 +192,7 @@ class CartControllerTest {
     @Test
     void createCartMarksCreatedAndClearsPreviousItems() throws Exception {
         var session = login("staff");
-        var catFood = findProductByName("Thức ăn mèo CAT-01");
+        var catFood = findBySku("CAT-01");
 
         mvc.perform(get("/cart").session(session))
                 .andExpect(status().isOk())
@@ -224,7 +224,7 @@ class CartControllerTest {
     @Test
     void increaseAndDecreaseQuantityAndBlockBelowOne() throws Exception {
         var session = login("staff");
-        var catFood = findProductByName("Thức ăn mèo CAT-01"); // 50.000
+        var catFood = findBySku("CAT-01"); // 50.000
 
         mvc.perform(post("/cart/add").session(session).with(csrf())
                         .param("productId", catFood.getId().toString())
@@ -267,9 +267,27 @@ class CartControllerTest {
     }
 
     @Test
+    void searchBySkuAndFilterByPetType() throws Exception {
+        var session = login("staff");
+
+        mvc.perform(get("/cart").session(session)
+                        .param("keyword", "CAT-01"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("CAT-01")))
+                .andExpect(content().string(not(containsString("DOG-02"))));
+
+        mvc.perform(get("/cart").session(session)
+                        .param("petType", "CAT"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("CAT-01")))
+                .andExpect(content().string(containsString("TOY-CAT-01")))
+                .andExpect(content().string(not(containsString("DOG-02"))));
+    }
+
+    @Test
     void managerIsForbiddenFromCartEndpoints() throws Exception {
         var session = login("manager");
-        var catFood = findProductByName("Thức ăn mèo CAT-01");
+        var catFood = findBySku("CAT-01");
 
         mvc.perform(get("/cart").session(session))
                 .andExpect(status().isForbidden());

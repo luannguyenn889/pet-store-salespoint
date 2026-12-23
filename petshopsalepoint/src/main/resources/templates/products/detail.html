@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name} + ' · Pet Shop Salespoint'">Chi tiết Sản phẩm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside th:replace="~{menu :: sidebar('products')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{menu :: topbar('Chi tiết Sản phẩm')}"></header>
+
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <div class="fw-700" style="font-size:1.2rem" th:text="${product.name}">Tên sản phẩm</div>
+                    <p class="page-subtitle mono" th:text="'SKU: ' + ${product.sku}">SKU: CAT-01</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a th:href="@{/products}" class="btn btn-outline btn-sm">← Danh mục</a>
+                    <a th:href="@{/products/{id}/edit(id=${product.id})}" class="btn btn-outline btn-sm" sec:authorize="hasRole('MANAGER')">Chỉnh sửa</a>
+                    <a th:href="@{/inventory/restock(productId=${product.id})}" class="btn btn-primary btn-sm" sec:authorize="hasRole('MANAGER')">+ Nhập thêm hàng</a>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Thông tin sản phẩm</h2>
+                        <span th:if="${product.active}" class="badge badge-success">Đang kinh doanh</span>
+                        <span th:if="${!product.active}" class="badge badge-neutral">Ngừng kinh doanh</span>
+                    </div>
+                    <div class="card-body permission-list">
+                        <div class="flex justify-between items-center">
+                            <span class="text-secondary">Mã SKU</span>
+                            <span class="mono fw-600" th:text="${product.sku}">CAT-01</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-secondary">Nhóm sản phẩm</span>
+                            <span class="badge badge-neutral" th:text="${product.productCategory.label}">Thức ăn</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-secondary">Loại thú cưng</span>
+                            <span class="badge badge-teal" th:text="${product.petType.label}">Mèo</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-secondary">Giá bán hiện tại</span>
+                            <span class="tabular fw-700" th:text="${#numbers.formatInteger(product.priceVnd, 0, 'POINT') + ' ₫'}">50.000 ₫</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-secondary">Khối lượng tịnh</span>
+                            <span class="tabular" th:text="${product.weightGrams != null ? product.weightGrams + ' g' : 'Không áp dụng'}">1000 g</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-secondary">Hạn sử dụng</span>
+                            <span>
+                                <span th:if="${product.expiryDate == null}" class="text-muted">Không áp dụng</span>
+                                <span th:if="${product.expiryDate != null and product.isExpired(today)}" class="badge badge-danger"
+                                      th:text="'Đã hết hạn (' + ${#temporals.format(product.expiryDate, 'dd/MM/yyyy')} + ')'">Hết hạn</span>
+                                <span th:if="${product.expiryDate != null and !product.isExpired(today)}" class="tabular"
+                                      th:text="${#temporals.format(product.expiryDate, 'dd/MM/yyyy')}">30/06/2027</span>
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-secondary">Tồn kho hiện tại</span>
+                            <span class="tabular fw-700" style="font-size:1.1rem" th:text="${stock}">2</span>
+                        </div>
+                        <div th:if="${product.description != null}" style="padding-top:0.5rem;border-top:1px solid var(--border-color)">
+                            <div class="text-secondary mb-1" style="font-size:0.82rem">Mô tả</div>
+                            <p th:text="${product.description}">Mô tả sản phẩm</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Lịch sử nhập kho của sản phẩm</h2>
+                        <span class="badge badge-info" th:text="${#lists.size(receipts)} + ' phiếu'">0 phiếu</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>Mã phiếu</th>
+                                <th>Thời gian</th>
+                                <th class="text-center">SL nhập</th>
+                                <th>Người nhập</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(receipts)}">
+                                <td colspan="5" class="text-center text-muted" style="padding:1.5rem">Chưa có phiếu nhập kho nào.</td>
+                            </tr>
+                            <tr th:each="r : ${receipts}">
+                                <td class="mono fw-600" th:text="'#PN-' + ${r.id}">#PN-1</td>
+                                <td class="tabular" th:text="${#temporals.format(r.createdAt, 'dd/MM/yyyy HH:mm')}">23/12/2026</td>
+                                <td class="text-center"><span class="badge badge-success tabular" th:text="'+' + ${r.quantityAdded}">+10</span></td>
+                                <td th:text="${r.performedBy}">manager</td>
+                                <td class="text-secondary" th:text="${r.note != null ? r.note : '—'}">—</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:replace="~{menu :: drawerScript}"></script>
+</body>
+</html>
