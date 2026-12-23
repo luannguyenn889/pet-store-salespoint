@@ -1,0 +1,13 @@
+beef07de97409aa9040c98d253bbc127bf252dec
+2026-12-23
+feat(order): hoàn thiện lưu đơn hàng FR-10, tra cứu lịch sử FR-12 và kiểm thử
+* feature/order-history
+  remotes/origin/feature/order-history
+A	petshopsalepoint/src/main/java/org/example/order/OrderController.java
+A	petshopsalepoint/src/main/java/org/example/order/OrderNotFoundException.java
+A	petshopsalepoint/src/main/java/org/example/order/OrderService.java
+A	petshopsalepoint/src/main/java/org/example/order/OrderViews.java
+A	petshopsalepoint/src/main/java/org/example/order/PaymentType.java
+A	petshopsalepoint/src/main/resources/templates/orders/detail.html
+A	petshopsalepoint/src/main/resources/templates/orders/list.html
+A	petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java

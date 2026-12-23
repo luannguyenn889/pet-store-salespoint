@@ -100,6 +100,25 @@ Ngày 22/12/2026, tài khoản `luannguyenn889` ghi nhận thay đổi tại com
 
 Phụ lục D có thể dùng lại [ảnh commit ở MC-11](minh-chung/FR01-FR02/MC-11-commit-fr01-fr02-de4f41b.png). Đã đối chiếu commit `de4f41b` trên hai nhánh `feature/dev` và `feature/login-authorization`. Dùng `git show --stat de4f41b` để xem danh sách tệp đã thay đổi.
 
+### MC-13 · Kiểm thử đăng nhập và phân quyền trên MySQL
+
+[Kết quả 8 ca kiểm thử](minh-chung/FR01-FR02/MC-13-kiem-thu-mysql.txt) · [Mã kiểm thử MySQL](../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityMySqlIT.java) · [7 ca kiểm thử dùng chung](../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java)
+
+Spring Boot và MockMvc chạy với MySQL 8.0.45 trên máy cục bộ. Bộ kiểm thử tạo một cơ sở dữ liệu tạm riêng, kiểm tra tên hệ quản trị và cơ sở dữ liệu đang kết nối qua JDBC. Sau khi chạy xong, hệ thống đã xóa cơ sở dữ liệu tạm.
+
+| Nội dung | Kết quả thực tế |
+|---|---|
+| Khách mở trang nội bộ | Chuyển về đăng nhập. |
+| Sai mật khẩu | Không tạo phiên xác thực và hiển thị thông báo lỗi. |
+| Tài khoản bị vô hiệu hóa | Không đăng nhập được dù mật khẩu đúng. |
+| Quản lý | Mở được trang nhập hàng và thêm sản phẩm. Truy cập giỏ hàng và gửi yêu cầu thanh toán đều trả 403. |
+| Nhân viên | Mở được giỏ, danh mục và tồn kho. Máy chủ từ chối các thao tác quản lý kể cả khi yêu cầu có mã CSRF hợp lệ. |
+| Đăng xuất | Yêu cầu thiếu CSRF bị chặn. Đăng xuất hợp lệ hủy phiên và yêu cầu đăng nhập lại khi mở trang chủ. |
+| Khởi tạo lại dữ liệu | Tài khoản mẫu giữ nguyên mã định danh, mật khẩu không lưu dạng rõ. |
+| Kiểm tra trực tiếp bằng JDBC | Cả 3 tài khoản đang hoạt động, đúng vai trò và mật khẩu khớp với giá trị băm BCrypt. |
+
+**Tổng cộng 8/8 ca đạt**, không có lỗi hoặc ca bỏ qua. Tệp kết quả trích từ Maven Surefire và nhật ký chạy, đã lược bỏ thông tin kết nối và dữ liệu nhạy cảm.
+
 ## 4. Kết luận
 
-Ảnh hiện có đủ minh họa các màn hình chính, hai vai trò và hai tình huống từ chối truy cập. Để xác nhận hoạt động với MySQL, cần lưu kết quả chạy đăng nhập và kiểm tra quyền trên ứng dụng kết nối MySQL. Khi các chức năng nghiệp vụ được tích hợp, kiểm tra lại thao tác ghi trái quyền và quyền xem đơn của từng nhân viên.
+Đã xác nhận FR-01 và các quy tắc truy cập FR-02 hiện có trên cả H2 và MySQL. Các kiểm thử MySQL sử dụng MockMvc. Khi có đầy đủ chức năng sản phẩm, kho và đơn hàng, cần thử lại với dữ liệu nghiệp vụ để kiểm tra số tồn sau thao tác bị từ chối và quyền xem từng đơn.

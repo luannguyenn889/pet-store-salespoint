@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử Đơn hàng · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside th:replace="~{menu :: sidebar('orders')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{menu :: topbar('Lịch sử Đơn hàng')}"></header>
+
+        <main class="page-content">
+            <div class="alert alert-info mb-4 info-banner-sm" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+                <div>
+                    <span sec:authorize="hasRole('MANAGER')">Bạn đang xem <strong>toàn bộ đơn hàng đã hoàn tất</strong> của cửa hàng.</span>
+                    <span sec:authorize="hasRole('STAFF')">Bạn đang xem các <strong>đơn hàng đã hoàn tất do chính bạn tạo</strong>.</span>
+                </div>
+            </div>
+
+            <section class="card">
+                <form class="filter-bar" method="get" th:action="@{/orders}">
+                    <div class="filter-row">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                            </svg>
+                            <input class="form-control" type="search" name="keyword" th:value="${keyword}"
+                                   placeholder="Tìm theo mã đơn hoặc tên nhân viên..." aria-label="Tìm đơn hàng">
+                        </div>
+
+                        <select class="form-control filter-select" name="payment" aria-label="Lọc theo phương thức thanh toán">
+                            <option value="ALL" th:selected="${payment == 'ALL'}">Mọi hình thức TT</option>
+                            <option th:each="pt : ${paymentTypes}"
+                                    th:value="${pt.name()}"
+                                    th:text="${pt.label}"
+                                    th:selected="${payment == pt.name()}">Tiền mặt</option>
+                        </select>
+
+                        <button type="submit" class="btn btn-primary btn-sm">Lọc đơn</button>
+                        <a th:href="@{/orders}" class="btn btn-outline btn-sm">Đặt lại</a>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Thời gian bán</th>
+                            <th>Nhân viên tạo</th>
+                            <th>Phương thức TT</th>
+                            <th class="text-center">Số món</th>
+                            <th class="text-right">Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-right">Chi tiết</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(orders)}">
+                            <td colspan="8" class="empty-state">Chưa có đơn hàng nào phù hợp.</td>
+                        </tr>
+                        <tr th:each="order : ${orders}">
+                            <td><span class="mono fw-600" th:text="'#' + ${order.shortId}">#DH0001</span></td>
+                            <td class="tabular" th:text="${order.createdAtFormatted}">23/12/2026 15:00</td>
+                            <td th:text="${order.sellerUsername}">staff</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${order.paymentType.name() == 'BANK_TRANSFER'} ? ' badge-info' : (${order.paymentType.name() == 'CARD'} ? ' badge-teal' : ' badge-neutral')"
+                                      th:text="${order.paymentType.label}">Tiền mặt</span>
+                            </td>
+                            <td class="text-center tabular" th:text="${order.totalQuantity}">1</td>
+                            <td class="text-right tabular fw-700" th:text="${order.totalFormatted}">0 ₫</td>
+                            <td><span class="badge badge-success" th:text="${order.statusLabel}">Hoàn tất</span></td>
+                            <td class="text-right">
+                                <a class="btn btn-outline btn-sm" th:href="@{/orders/{id}(id=${order.id})}">Xem hóa đơn</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:replace="~{menu :: drawerScript}"></script>
+</body>
+</html>

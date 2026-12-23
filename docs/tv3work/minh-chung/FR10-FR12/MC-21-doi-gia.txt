@@ -1,0 +1,4 @@
+Trước khi đổi giá
+orderId=f146de0d-3ef9-4658-88e1-4d9eafbad146 | seller=staff | total=150.000 ₫ | stock=9 | product price=VND 50000
+Sau khi cập nhật danh mục
+orderId=f146de0d-3ef9-4658-88e1-4d9eafbad146 | catalog=VND 99000 | historical unit price=50.000 ₫ | line total=150.000 ₫
