@@ -224,9 +224,10 @@
                         </form>
                         <div class="chip-list" role="group" aria-label="Lọc nhanh loại thú cưng">
                             <a class="pos-chip"
-                               th:classappend="${selectedPetType == 'ALL'} ? ' active'"
-                               th:href="@{/cart(keyword=${keyword}, petType='ALL')}">Tất cả</a>
+                               th:classappend="${#strings.isEmpty(selectedPetType) or selectedPetType == 'ALL'} ? ' active'"
+                               th:href="@{/cart(keyword=${keyword})}">Tất cả</a>
                             <a th:each="pt : ${petTypes}"
+                               th:if="${pt.name() != 'ALL'}"
                                class="pos-chip"
                                th:classappend="${selectedPetType == pt.name()} ? ' active'"
                                th:href="@{/cart(keyword=${keyword}, petType=${pt.name()})}"

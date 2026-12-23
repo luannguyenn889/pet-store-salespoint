@@ -81,7 +81,7 @@ public class CartController {
         model.addAttribute("statusMap", statusMap);
         model.addAttribute("petTypes", PetType.values());
         model.addAttribute("keyword", keyword == null ? "" : keyword.trim());
-        model.addAttribute("selectedPetType", selectedPetType == null ? "ALL" : selectedPetType.name());
+        model.addAttribute("selectedPetType", selectedPetType == null ? "" : selectedPetType.name());
         model.addAttribute("cartItems", cartService.toViewItems(cart));
         model.addAttribute("totalQuantity", cartService.calculateTotalQuantity(cart));
         model.addAttribute("totalVnd", cartService.calculateTotalVnd(cart));
@@ -194,7 +194,7 @@ public class CartController {
     }
 
     private static PetType parsePetType(String rawPetType) {
-        if (rawPetType == null || rawPetType.isBlank() || "ALL".equalsIgnoreCase(rawPetType.trim())) {
+        if (rawPetType == null || rawPetType.isBlank()) {
             return null;
         }
         try {
