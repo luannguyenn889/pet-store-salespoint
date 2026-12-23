@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 import org.example.account.CurrentUserService;
 import org.example.catalog.CatalogValidationException;
@@ -21,6 +22,7 @@ import org.salespointframework.order.CartItem;
 import org.salespointframework.quantity.Quantity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -61,6 +63,11 @@ public class InventoryService {
     @Transactional(readOnly = true)
     public int getAvailableCount(Product product) {
         return getAvailableQuantity(product).getAmount().intValueExact();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<PetProduct> lockProductForStockUpdate(ProductIdentifier id) {
+        return catalog.findForStockUpdate(id);
     }
 
     @Transactional(readOnly = true)
@@ -122,7 +129,7 @@ public class InventoryService {
             throw new InventoryValidationException("Số lượng nhập kho phải là số nguyên dương lớn hơn 0.");
         }
 
-        PetProduct product = catalog.findById(ProductIdentifier.of(rawProductId.trim()))
+        PetProduct product = catalog.findForStockUpdate(ProductIdentifier.of(rawProductId.trim()))
                 .orElseThrow(() -> new InventoryValidationException("Không tìm thấy sản phẩm cần nhập kho."));
 
         UniqueInventoryItem item = inventory.findByProduct(product)
