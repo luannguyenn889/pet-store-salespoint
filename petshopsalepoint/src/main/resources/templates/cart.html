@@ -217,7 +217,7 @@
             gap: 0.45rem;
         }
         .pos-checkout {
-            padding: 1rem 1.25rem 1.25rem;
+            padding: 1.15rem 1.35rem 1.35rem;
             border-top: 1px solid var(--color-border);
         }
         .pos-payment {
@@ -226,11 +226,16 @@
             gap: 0.5rem;
             border: 0;
             padding: 0;
-            margin: 0 0 1rem;
+            margin: 0;
+            padding-bottom: 1rem;
         }
         .pos-payment legend {
-            font-weight: 600;
-            margin-bottom: 0.55rem;
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
         .pos-payment label {
             position: relative;
@@ -261,6 +266,17 @@
         .pos-payment input:focus-visible + span {
             outline: 2px solid var(--color-primary);
             outline-offset: 2px;
+        }
+        .pos-checkout .summary-total {
+            margin: 0;
+            padding: 0.75rem 0 0;
+            border-top: 1px solid var(--color-border);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .pos-checkout .summary-total .tabular {
+            font-size: 1.5rem;
+            font-weight: 700;
         }
         .pos-checkout-submit {
             width: 100%;
@@ -474,10 +490,6 @@
                                 <span th:text="${method.label}">Tiền mặt</span>
                             </label>
                         </fieldset>
-                        <div class="summary-line">
-                            <span>Tổng số lượng</span>
-                            <span class="tabular fw-600" th:text="${totalQuantity} + ' sản phẩm'">0 sản phẩm</span>
-                        </div>
                         <div class="summary-total">
                             <span>Tổng cộng</span>
                             <span class="tabular text-primary"
