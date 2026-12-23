@@ -6,6 +6,7 @@ import java.util.List;
 import org.example.catalog.CatalogService;
 import org.example.catalog.PetProduct;
 import org.example.catalog.PetType;
+import org.example.inventory.InventoryService;
 import org.salespointframework.catalog.Catalog;
 import org.salespointframework.catalog.Product;
 import org.salespointframework.catalog.Product.ProductIdentifier;
@@ -22,9 +23,12 @@ public class CartService {
     private final Catalog<Product> catalog;
     private final CatalogService catalogService;
 
-    public CartService(Catalog<Product> catalog, CatalogService catalogService) {
+    private final InventoryService inventoryService;
+
+    public CartService(Catalog<Product> catalog, CatalogService catalogService, InventoryService inventoryService) {
         this.catalog = catalog;
         this.catalogService = catalogService;
+        this.inventoryService = inventoryService;
     }
 
     public List<Product> listProducts() {
@@ -81,6 +85,10 @@ public class CartService {
         }
         if (isExpired(product)) {
             throw new CartValidationException("Sản phẩm đã hết hạn sử dụng: " + product.getName());
+        }
+
+        if (inventoryService.getAvailableCount(product) <= 0) {
+            throw new CartValidationException("Sản phẩm đã hết hàng: " + product.getName());
         }
 
         return cart.addOrUpdateItem(product, Quantity.of(quantity))

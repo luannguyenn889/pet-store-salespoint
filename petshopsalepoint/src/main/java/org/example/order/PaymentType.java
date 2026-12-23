@@ -1,13 +1,19 @@
 package org.example.order;
 
+import org.example.checkout.PaymentStrategy;
 import org.salespointframework.payment.Cash;
 import org.salespointframework.payment.PaymentMethod;
 
 /**
  * Các phương thức thanh toán mô phỏng của cửa hàng thú cưng (theo đặc tả Q01).
  */
-public enum PaymentType {
-    CASH("Tiền mặt"),
+public enum PaymentType implements PaymentStrategy {
+    CASH("Tiền mặt") {
+        @Override
+        public PaymentMethod toPaymentMethod() {
+            return Cash.CASH;
+        }
+    },
     BANK_TRANSFER("Chuyển khoản"),
     CARD("Thẻ");
 
@@ -21,8 +27,9 @@ public enum PaymentType {
         return label;
     }
 
+    @Override
     public PaymentMethod toPaymentMethod() {
-        return this == CASH ? Cash.CASH : new SimulatedPaymentMethod(name());
+        return new SimulatedPaymentMethod(name());
     }
 
     public static PaymentType fromPaymentMethod(PaymentMethod method) {

@@ -216,6 +216,82 @@
             align-items: center;
             gap: 0.45rem;
         }
+        .pos-checkout {
+            padding: 1.15rem 1.35rem 1.35rem;
+            border-top: 1px solid var(--color-border);
+        }
+        .pos-payment {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            border: 0;
+            padding: 0;
+            margin: 0;
+            padding-bottom: 1rem;
+        }
+        .pos-payment legend {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .pos-payment label {
+            position: relative;
+            flex: 1 0 auto;
+            cursor: pointer;
+            text-align: center;
+        }
+        .pos-payment input {
+            position: absolute;
+            opacity: 0;
+            inset: 0;
+            margin: 0;
+            cursor: pointer;
+        }
+        .pos-payment span {
+            display: block;
+            border: 1px solid var(--color-border-strong);
+            border-radius: 999px;
+            padding: 0.48rem 0.75rem;
+            font-size: 0.83rem;
+            font-weight: 600;
+        }
+        .pos-payment input:checked + span {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+        .pos-payment input:focus-visible + span {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+        .pos-checkout .summary-total {
+            margin: 0;
+            padding: 0.75rem 0 0;
+            border-top: 1px solid var(--color-border);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .pos-checkout .summary-total .tabular {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .pos-checkout-submit {
+            width: 100%;
+            margin-top: 0.9rem;
+            min-height: 44px;
+        }
+        .pos-receipt {
+            margin: 1rem 1.25rem 0;
+            padding: 0.9rem;
+            border: 1px solid var(--color-primary);
+            border-radius: var(--radius-md);
+        }
+        .pos-receipt p {
+            margin: 0.35rem 0 0.7rem;
+        }
     </style>
 </head>
 <body>
@@ -333,6 +409,19 @@
                         </form>
                     </div>
 
+                    <section th:if="${receipt != null}" class="pos-receipt" role="status">
+                        <strong>Thanh toán thành công</strong>
+                        <p>
+                            <span th:text="${receipt.paymentLabel}">Tiền mặt</span>
+                            · <strong class="tabular text-primary"
+                                      th:text="${#numbers.formatInteger(receipt.totalVnd, 1, 'POINT')} + ' ₫'">150.000 ₫</strong>
+                        </p>
+                        <a class="btn btn-outline btn-sm" th:href="@{/orders/{id}(id=${receipt.orderId})}"
+                           th:text="|Xem hóa đơn #${#strings.toUpperCase(#strings.substring(receipt.orderId, 0, 8))}|">
+                            Xem hóa đơn
+                        </a>
+                    </section>
+
                     <div th:if="${!cartCreated and #lists.isEmpty(cartItems)}" class="card-body text-center">
                         <p class="text-secondary mb-4">Chưa tạo giỏ hàng cho lượt bán hiện tại.</p>
                         <form th:action="@{/cart/create}" method="post" class="form-inline">
@@ -392,11 +481,15 @@
                         </div>
                     </div>
 
-                    <div class="card-body" style="border-top:1px solid var(--color-border);background:var(--color-surface-muted);border-bottom-left-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)">
-                        <div class="summary-line">
-                            <span>Tổng số lượng</span>
-                            <span class="tabular fw-600" th:text="${totalQuantity} + ' sản phẩm'">0 sản phẩm</span>
-                        </div>
+                    <form th:unless="${#lists.isEmpty(cartItems)}" th:action="@{/checkout}" method="post" class="pos-checkout">
+                        <fieldset class="pos-payment">
+                            <legend>Phương thức thanh toán</legend>
+                            <label th:each="method : ${T(org.example.order.PaymentType).values()}">
+                                <input type="radio" name="paymentType" th:value="${method.name()}"
+                                       th:checked="${method.name() == 'CASH'}" required>
+                                <span th:text="${method.label}">Tiền mặt</span>
+                            </label>
+                        </fieldset>
                         <div class="summary-total">
                             <span>Tổng cộng</span>
                             <span class="tabular text-primary"
@@ -404,10 +497,8 @@
                                 0 ₫
                             </span>
                         </div>
-                        <div class="text-muted text-center mt-2" style="font-size:0.75rem">
-                            Thành tiền từng dòng và tổng giỏ được tính lại phía máy chủ (<code>BR-04</code>).
-                        </div>
-                    </div>
+                        <button type="submit" class="btn btn-accent pos-checkout-submit">Xác nhận thanh toán</button>
+                    </form>
                 </aside>
             </div>
         </main>
