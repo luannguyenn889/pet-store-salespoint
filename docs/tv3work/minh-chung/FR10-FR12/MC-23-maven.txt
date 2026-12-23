@@ -1,0 +1,25 @@
+Maven Surefire · mvn "-Dtest=OrderFlowAndHistoryTest,OrderFlowAndHistoryMySqlIT" test
+
+2026-12-23 15:15:08.930636
+org.example.order.OrderFlowAndHistoryTest
+PASS  unknownAndOpenOrdersReturn404  0.028 s
+PASS  staffSavesCompletedOrderWithSnapshotUnitPrice  0.062 s
+PASS  managerCannotCreateOrder  0.012 s
+PASS  managerSeesAllOrdersWhileStaffSeesOnlyOwnOrders  0.098 s
+PASS  emptyCartIsRejected  0.01 s
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.386 s -- in org.example.order.OrderFlowAndHistoryTest
+
+2026-12-23 15:15:07.580687
+org.example.order.OrderFlowAndHistoryMySqlIT
+PASS  unknownAndOpenOrdersReturn404  0.475 s
+PASS  staffSavesCompletedOrderWithSnapshotUnitPrice  0.34 s
+PASS  managerCannotCreateOrder  0.016 s
+PASS  managerSeesAllOrdersWhileStaffSeesOnlyOwnOrders  0.169 s
+PASS  emptyCartIsRejected  0.014 s
+PASS  verifyMySqlOrderPersistenceAndSnapshot(JdbcTemplate, Catalog, UniqueInventory)  0.056 s
+PASS  failedOrderDoesNotReduceInventory(Catalog, UniqueInventory)  0.043 s
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.831 s -- in org.example.order.OrderFlowAndHistoryMySqlIT
+ORDER_MYSQL: MySQL 8.0.45
+ORDER_MYSQL: cột thực tế bảng order_line = [order_line_id, price, product_id, product_name, quantity_amount, quantity_metric]
+ORDER_MYSQL: đã xác minh orders, order_line snapshot và trừ kho trên MySQL
+ORDER_MYSQL: giao dịch vượt tồn kho bị từ chối và giữ nguyên tồn kho = 2

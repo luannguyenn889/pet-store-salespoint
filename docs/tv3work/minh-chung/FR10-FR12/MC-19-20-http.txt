@@ -1,0 +1,8 @@
+manager GET /orders HTTP 200 MC-16-manager
+staff GET /orders HTTP 200 MC-17-staff
+staff2 GET /orders HTTP 200 MC-17b-staff2
+staff GET /orders/f146de0d-3ef9-4658-88e1-4d9eafbad146 HTTP 200 MC-18-chi-tiet
+staff2 GET /orders/f146de0d-3ef9-4658-88e1-4d9eafbad146 HTTP 403 MC-19-tu-choi
+manager GET /orders/00000000-0000-0000-0000-000000000000 HTTP 404 MC-20-khong-ton-tai
+staff GET /orders/f146de0d-3ef9-4658-88e1-4d9eafbad146 HTTP 200 MC-21-gia-cu
+staff GET /orders/f146de0d-3ef9-4658-88e1-4d9eafbad146 HTTP 200 MC-22-khoi-dong-lai
