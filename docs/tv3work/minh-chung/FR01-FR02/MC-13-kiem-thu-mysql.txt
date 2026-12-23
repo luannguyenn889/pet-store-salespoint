@@ -1,0 +1,18 @@
+Maven Surefire | org.example.account.AccountSecurityMySqlIT
+Report time: 2026-12-23 15:06:50 +07:00
+Command: mvn -B -q -Dtest=AccountSecurityMySqlIT test
+
+AUTH_MYSQL: MySQL 8.0.45
+AUTH_MYSQL: 3 enabled accounts, roles and BCrypt verified
+AUTH_MYSQL: temporary schema removed
+
+PASS  demoAccountsAreNotOverwrittenAndPasswordsAreHashed  (0.406 s)
+PASS  badPasswordDoesNotStartAuthenticatedSession  (0.508 s)
+PASS  disabledAccountCannotLogin  (0.035 s)
+PASS  managerCanRestockButCannotSell  (0.192 s)
+PASS  guestMustLogin  (0.015 s)
+PASS  staffCanSellButCannotManageEvenWithValidCsrf  (0.114 s)
+PASS  logoutInvalidatesSessionAndRequiresCsrf  (0.073 s)
+PASS  verifyMySqlAccountsAndPasswordEncoding(JdbcTemplate, PasswordEncoder)  (0.183 s)
+
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.13 s -- in org.example.account.AccountSecurityMySqlIT

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 · Không tìm thấy trang · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-form-panel error-page">
+    <div class="auth-card text-center error-card">
+        <div class="warning-icon-wrap">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+        </div>
+        <span class="badge badge-warning mb-2">HTTP 404 Not Found</span>
+        <h1 class="error-title">Không tìm thấy đơn hàng hoặc trang yêu cầu</h1>
+        <p class="text-secondary mb-6 error-desc">
+            Dữ liệu không tồn tại hoặc chưa ở trạng thái hoàn tất. Hãy quay lại danh sách đơn hàng để kiểm tra.
+        </p>
+        <div class="flex flex-wrap gap-2 error-actions">
+            <a class="btn btn-primary" th:href="@{/orders}">Về lịch sử đơn hàng</a>
+            <a class="btn btn-outline" th:href="@{/}">Trang chủ</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,13 +1,10 @@
 package org.example.account;
 
 import java.security.Principal;
-import java.util.Map;
 
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.servlet.HandlerMapping;
 
 @Controller
 class AccountController {
@@ -28,14 +25,9 @@ class AccountController {
         return "index";
     }
 
-    // Replace each preview mapping when its business controller is integrated.
-    private static final Map<String, String> PREVIEWS = Map.of(
-            "/cart", "Giỏ hàng",
-            "/orders", "Lịch sử đơn hàng");
-
-    @GetMapping({"/cart", "/orders"})
-    String preview(HttpServletRequest request, Model model) {
-        model.addAttribute("title", PREVIEWS.get(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE)));
+    @GetMapping("/cart")
+    String preview(Model model) {
+        model.addAttribute("title", "Giỏ hàng");
         return "preview";
     }
 }
