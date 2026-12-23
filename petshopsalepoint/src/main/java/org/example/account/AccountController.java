@@ -24,10 +24,4 @@ class AccountController {
         model.addAttribute("username", users.requireCurrentUser().getUsername());
         return "index";
     }
-
-    @GetMapping("/cart")
-    String preview(Model model) {
-        model.addAttribute("title", "Giỏ hàng");
-        return "preview";
-    }
 }

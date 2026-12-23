@@ -85,7 +85,7 @@ class OrderFlowAndHistoryMySqlIT extends OrderFlowAndHistoryTest {
             System.out.println("ORDER_MYSQL: MySQL " + connection.getMetaData().getDatabaseProductVersion());
         }
 
-        Product food = productCatalog.save(new PetProduct("ORDER-FOOD", "Hạt Mèo Test MySQL", Money.of(80_000, "VND"),
+        Product food = productCatalog.save(new PetProduct("ORDER-MYSQL-FOOD", "Hạt Mèo Test MySQL", Money.of(80_000, "VND"),
                 ProductCategory.FOOD, PetType.CAT, 100, java.time.LocalDate.now().plusYears(1), null));
         stock.save(new UniqueInventoryItem(food, Quantity.of(10)));
 
@@ -127,7 +127,7 @@ class OrderFlowAndHistoryMySqlIT extends OrderFlowAndHistoryTest {
     @WithMockUser(username = "staff", roles = "STAFF")
     void failedOrderDoesNotReduceInventory(@Autowired Catalog<Product> productCatalog,
                                            @Autowired UniqueInventory<UniqueInventoryItem> stock) {
-        Product toy = productCatalog.save(new PetProduct("ORDER-TOY", "Bóng Chó Ít Hàng", Money.of(40_000, "VND"),
+        Product toy = productCatalog.save(new PetProduct("ORDER-MYSQL-TOY", "Bóng Chó Ít Hàng", Money.of(40_000, "VND"),
                 ProductCategory.TOY, PetType.DOG, null, null, null));
         stock.save(new UniqueInventoryItem(toy, Quantity.of(2)));
 
