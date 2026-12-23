@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Hóa đơn #' + ${order.shortId} + ' · Pet Shop Salespoint'">Chi tiết hóa đơn · Pet Shop Salespoint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside th:replace="~{menu :: sidebar('orders')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{menu :: topbar('Chi tiết Hóa đơn')}"></header>
+
+        <main class="page-content">
+            <div class="mb-4 print-hidden">
+                <a class="btn btn-outline btn-sm" th:href="@{/orders}">← Quay lại danh sách đơn hàng</a>
+            </div>
+
+            <section class="card detail-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Hóa đơn <span class="mono text-primary" th:text="'#' + ${order.shortId}">#DH0001</span></h2>
+                        <div class="text-muted mono" th:text="${order.id}">id</div>
+                    </div>
+                    <span class="badge badge-success" th:text="${order.statusLabel}">Hoàn tất</span>
+                </div>
+
+                <div class="card-body">
+                    <div class="detail-meta-grid">
+                        <div>
+                            <div class="detail-meta-label">Thời gian bán</div>
+                            <div class="detail-meta-value tabular" th:text="${order.createdAtFormatted}">23/12/2026 15:00</div>
+                        </div>
+                        <div>
+                            <div class="detail-meta-label">Nhân viên bán</div>
+                            <div class="detail-meta-value" th:text="${order.sellerUsername}">staff</div>
+                        </div>
+                        <div>
+                            <div class="detail-meta-label">Thanh toán</div>
+                            <div class="detail-meta-value">
+                                <span class="badge"
+                                      th:classappend="${order.paymentType.name() == 'BANK_TRANSFER'} ? ' badge-info' : (${order.paymentType.name() == 'CARD'} ? ' badge-teal' : ' badge-neutral')"
+                                      th:text="${order.paymentType.label}">Tiền mặt</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="detail-meta-label">Tổng số lượng</div>
+                            <div class="detail-meta-value tabular" th:text="${order.totalQuantity} + ' sản phẩm'">0 sản phẩm</div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive detail-table-wrap">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-right">Đơn giá lúc bán</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-right">Thành tiền</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="line : ${order.lines}">
+                                <td>
+                                    <div class="fw-600" th:text="${line.productName}">Tên sản phẩm</div>
+                                    <div class="mono text-muted" th:text="${line.productId}">ID</div>
+                                </td>
+                                <td class="text-right tabular" th:text="${line.unitPriceFormatted}">0 ₫</td>
+                                <td class="text-center tabular" th:text="${line.quantity}">1</td>
+                                <td class="text-right tabular fw-600" th:text="${line.lineTotalFormatted}">0 ₫</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="summary-total mt-4">
+                        <span>Tổng cộng</span>
+                        <span class="tabular text-primary" th:text="${order.totalFormatted}">0 ₫</span>
+                    </div>
+                    <p class="text-muted mt-2 detail-note">
+                        Tên sản phẩm và đơn giá được lưu cố định tại thời điểm giao dịch, không thay đổi khi danh mục cập nhật giá hoặc ngừng bán.
+                    </p>
+
+                    <div class="flex justify-between items-center mt-6 print-hidden">
+                        <a class="btn btn-outline" th:href="@{/orders}">Quay lại</a>
+                        <button type="button" class="btn btn-primary" onclick="window.print()">In hóa đơn</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:replace="~{menu :: drawerScript}"></script>
+</body>
+</html>

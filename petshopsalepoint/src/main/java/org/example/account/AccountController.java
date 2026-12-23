@@ -34,10 +34,9 @@ class AccountController {
             "/products/new", "Thêm sản phẩm",
             "/inventory", "Tồn kho",
             "/inventory/restock", "Nhập hàng",
-            "/cart", "Giỏ hàng",
-            "/orders", "Lịch sử đơn hàng");
+            "/cart", "Giỏ hàng");
 
-    @GetMapping({"/products", "/products/new", "/inventory", "/inventory/restock", "/cart", "/orders"})
+    @GetMapping({"/products", "/products/new", "/inventory", "/inventory/restock", "/cart"})
     String preview(HttpServletRequest request, Model model) {
         model.addAttribute("title", PREVIEWS.get(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE)));
         return "preview";

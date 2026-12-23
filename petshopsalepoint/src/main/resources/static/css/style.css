@@ -1552,3 +1552,92 @@ a {
 .error-actions {
     justify-content: center;
 }
+
+/* Danh sách đơn hàng, chi tiết hóa đơn & trang 404 */
+.info-banner-sm {
+    font-size: 0.86rem;
+}
+
+.filter-select {
+    width: auto;
+    min-width: 180px;
+}
+
+.empty-state {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+.detail-card {
+    max-width: 780px;
+}
+
+.detail-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+    padding: var(--space-4);
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.detail-meta-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.detail-meta-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.detail-table-wrap {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.detail-note {
+    font-size: 0.78rem;
+}
+
+.warning-icon-wrap {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-full);
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .detail-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media print {
+    .sidebar,
+    .topbar,
+    .print-hidden {
+        display: none !important;
+    }
+    .main-wrapper {
+        margin-left: 0 !important;
+    }
+    .detail-card {
+        max-width: 100%;
+        border: none;
+        box-shadow: none;
+    }
+}
