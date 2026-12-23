@@ -1,5 +1,6 @@
 package org.example.cart;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -67,9 +68,15 @@ public class CartController {
             }
         }
 
+        List<PetProduct> sortedProducts = products.stream()
+                .sorted(Comparator
+                        .comparingInt((PetProduct p) -> statusSortRank(statusMap.get(p.getId().toString())))
+                        .thenComparing(PetProduct::getSku, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+
         boolean cartCreated = Boolean.TRUE.equals(session.getAttribute(SESSION_CART_CREATED));
         model.addAttribute("cartCreated", cartCreated);
-        model.addAttribute("products", products);
+        model.addAttribute("products", sortedProducts);
         model.addAttribute("stockMap", stockMap);
         model.addAttribute("statusMap", statusMap);
         model.addAttribute("petTypes", PetType.values());
@@ -171,6 +178,19 @@ public class CartController {
         cartService.clearCart(cart);
         redirectAttributes.addFlashAttribute("successMessage", "Đã làm trống giỏ hàng.");
         return "redirect:/cart";
+    }
+
+    private static int statusSortRank(String status) {
+        if ("ACTIVE".equals(status)) {
+            return 0;
+        }
+        if ("OUT_OF_STOCK".equals(status)) {
+            return 1;
+        }
+        if ("EXPIRED".equals(status)) {
+            return 2;
+        }
+        return 3;
     }
 
     private static PetType parsePetType(String rawPetType) {

@@ -22,26 +22,54 @@
             .pos-card-grid { grid-template-columns: 1fr; }
         }
         .pos-item-card {
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-lg);
-            padding: 0.95rem;
-            background: var(--color-surface);
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 1rem;
+            background: #FFFFFF;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             display: flex;
             flex-direction: column;
-            gap: 0.55rem;
-            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+            gap: 0.65rem;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
         }
         .pos-item-card:hover:not(.disabled) {
             border-color: var(--color-primary);
-            box-shadow: var(--shadow-sm);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+            transform: translateY(-1px);
         }
         .pos-item-card.disabled {
-            opacity: 0.62;
-            background: var(--color-surface-muted);
+            opacity: 0.66;
+            background: #F8FAFC;
+        }
+        .pos-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .pos-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+        .pos-pill-ok {
+            background: #16A34A;
+            color: #FFFFFF;
+        }
+        .pos-pill-danger {
+            background: #EF4444;
+            color: #FFFFFF;
         }
         .pos-icon-box {
-            width: 46px;
-            height: 46px;
+            width: 48px;
+            height: 48px;
             border-radius: 12px;
             display: grid;
             place-items: center;
@@ -50,21 +78,65 @@
         .pos-icon-box.food { background: #FEF3C7; color: #B45309; }
         .pos-icon-box.toy { background: #FFEDD5; color: #C2410C; }
         .pos-icon-box.accessory { background: #E0F2FE; color: #0369A1; }
+        .pos-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
         .pos-item-name {
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 600;
             line-height: 1.35;
-            min-height: 2.4em;
             color: var(--color-text);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .pos-item-sku {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: #94A3B8;
         }
         .pos-item-price {
-            font-size: 1.02rem;
+            font-size: 0.98rem;
             font-weight: 700;
             color: var(--color-text);
             font-variant-numeric: tabular-nums;
         }
         .pos-item-card.disabled .pos-item-price {
             color: var(--color-danger);
+        }
+        .pos-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: auto;
+            padding-top: 0.35rem;
+        }
+        .pos-add-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.42rem 0.95rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            background: var(--color-primary);
+            color: #FFFFFF;
+            transition: background-color var(--transition-fast), transform var(--transition-fast);
+        }
+        .pos-add-btn:hover {
+            filter: brightness(0.95);
+        }
+        .pos-add-btn:disabled {
+            background: #E2E8F0;
+            color: #64748B;
+            cursor: not-allowed;
         }
         .pos-qty-input {
             width: 44px;
@@ -172,7 +244,7 @@
                                  th:with="status=${statusMap[product.id.toString()]}, stock=${stockMap.getOrDefault(product.id.toString(), 0)}, cat=${product.productCategory.name()}"
                                  class="pos-item-card"
                                  th:classappend="${status != 'ACTIVE'} ? ' disabled'">
-                            <div class="flex justify-between items-start gap-2">
+                            <div class="pos-card-top">
                                 <div class="pos-icon-box"
                                      th:classappend="${cat == 'FOOD'} ? ' food' : (${cat == 'TOY'} ? ' toy' : ' accessory')"
                                      aria-hidden="true">
@@ -189,33 +261,33 @@
                                         <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
                                     </svg>
                                 </div>
-                                <span class="badge badge-success tabular" th:if="${status == 'ACTIVE'}" th:text="'Còn ' + ${stock}">Còn 10</span>
-                                <span class="badge badge-danger" th:if="${status == 'EXPIRED'}">Hết hạn</span>
-                                <span class="badge badge-danger" th:if="${status == 'DISCONTINUED'}">Ngừng bán</span>
-                                <span class="badge badge-danger" th:if="${status == 'OUT_OF_STOCK'}">Hết hàng</span>
+                                <span class="pos-pill pos-pill-ok" th:if="${status == 'ACTIVE'}" th:text="'Còn ' + ${stock}">Còn 10</span>
+                                <span class="pos-pill pos-pill-danger" th:if="${status == 'EXPIRED'}">Hết hạn</span>
+                                <span class="pos-pill pos-pill-danger" th:if="${status == 'DISCONTINUED'}">Ngừng bán</span>
+                                <span class="pos-pill pos-pill-danger" th:if="${status == 'OUT_OF_STOCK'}">Hết hàng</span>
                             </div>
 
-                            <div>
+                            <div class="pos-item-info">
                                 <div class="pos-item-name" th:text="${product.name}">Tên sản phẩm</div>
-                                <div class="mono text-muted" style="font-size:0.72rem" th:text="${product.sku}">CAT-01</div>
+                                <div class="pos-item-sku" th:text="${product.sku}">CAT-01</div>
                             </div>
 
-                            <div class="pos-item-price"
-                                 th:text="${#numbers.formatInteger(product.priceVnd, 1, 'POINT')} + ' ₫'">
-                                50.000 ₫
+                            <div class="pos-card-footer">
+                                <div class="pos-item-price"
+                                     th:text="${#numbers.formatInteger(product.priceVnd, 1, 'POINT')} + ' ₫'">
+                                    50.000 ₫
+                                </div>
+                                <form th:action="@{/cart/add}" method="post" class="form-inline">
+                                    <input type="hidden" name="productId" th:value="${product.id}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit"
+                                            class="pos-add-btn"
+                                            th:disabled="${status != 'ACTIVE'}"
+                                            th:text="${status == 'ACTIVE'} ? '+ Thêm' : 'Chặn bán'">
+                                        + Thêm
+                                    </button>
+                                </form>
                             </div>
-
-                            <form th:action="@{/cart/add}" method="post" class="mt-auto" style="margin-top:auto">
-                                <input type="hidden" name="productId" th:value="${product.id}">
-                                <input type="hidden" name="quantity" value="1">
-                                <button type="submit"
-                                        class="btn btn-sm btn-block"
-                                        th:classappend="${status == 'ACTIVE'} ? ' btn-accent' : ' btn-outline'"
-                                        th:disabled="${status != 'ACTIVE'}"
-                                        th:text="${status == 'ACTIVE'} ? '+ Thêm' : 'Chặn bán'">
-                                    + Thêm
-                                </button>
-                            </form>
                         </article>
                     </div>
                 </section>
