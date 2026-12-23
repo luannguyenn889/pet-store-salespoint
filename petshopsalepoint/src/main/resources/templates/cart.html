@@ -188,6 +188,34 @@
             border-color: var(--color-primary);
             color: #FFFFFF;
         }
+        .pos-cart-header {
+            padding: 1.15rem 1.35rem;
+        }
+        .pos-cart-header .card-title {
+            font-size: 1.12rem;
+        }
+        .pos-cart-header .pos-clear {
+            color: var(--color-danger);
+            padding-inline: 0;
+        }
+        .pos-cart-lines {
+            padding-inline: 1.35rem;
+        }
+        .pos-cart-line {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.5rem;
+            padding: 1rem 0;
+        }
+        .pos-cart-line .cart-item-name {
+            font-size: 0.96rem;
+        }
+        .pos-line-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
     </style>
 </head>
 <body>
@@ -295,13 +323,13 @@
 
                 <!-- Right: Live Cart Panel -->
                 <aside class="card cart-panel" aria-label="Giỏ hàng hiện tại">
-                    <div class="card-header">
+                    <div class="card-header pos-cart-header">
                         <div class="flex items-center gap-2">
                             <h2 class="card-title">Giỏ hàng hiện tại</h2>
-                            <span th:if="${cartCreated}" class="badge badge-success">Đang mở giỏ</span>
+                            <span th:if="${cartCreated and #lists.isEmpty(cartItems)}" class="badge badge-success">Đang mở giỏ</span>
                         </div>
                         <form th:if="${!#lists.isEmpty(cartItems)}" th:action="@{/cart/clear}" method="post" class="form-inline">
-                            <button type="submit" class="btn btn-ghost btn-sm text-danger">Làm trống</button>
+                            <button type="submit" class="btn btn-ghost btn-sm pos-clear">Làm trống</button>
                         </form>
                     </div>
 
@@ -316,9 +344,9 @@
                         <p class="text-secondary">Giỏ hàng đang trống. Chọn sản phẩm bên trái để thêm vào giỏ.</p>
                     </div>
 
-                    <div th:unless="${#lists.isEmpty(cartItems)}" class="cart-items">
-                        <div th:each="item : ${cartItems}" class="cart-item" style="flex-direction:column;gap:0.45rem">
-                            <div class="flex justify-between items-start gap-2" style="width:100%">
+                    <div th:unless="${#lists.isEmpty(cartItems)}" class="cart-items pos-cart-lines">
+                        <div th:each="item : ${cartItems}" class="cart-item pos-cart-line">
+                            <div>
                                 <div class="cart-item-info">
                                     <div class="cart-item-name" th:text="${item.productName}">Sản phẩm</div>
                                     <div class="text-muted tabular" style="font-size:0.78rem"
@@ -326,32 +354,34 @@
                                         50.000 ₫
                                     </div>
                                 </div>
-                                <form th:action="@{/cart/remove}" method="post" class="form-inline">
-                                    <input type="hidden" name="itemId" th:value="${item.itemId}">
-                                    <button type="submit" class="pos-remove-btn" title="Xóa khỏi giỏ" aria-label="Xóa sản phẩm khỏi giỏ">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
-                                        </svg>
-                                    </button>
-                                </form>
                             </div>
                             <div class="flex justify-between items-center" style="width:100%">
-                                <div class="qty-control" role="group" aria-label="Tăng giảm hoặc nhập số lượng">
-                                    <form th:action="@{/cart/decrease}" method="post" class="form-inline">
+                                <div class="pos-line-actions">
+                                    <div class="qty-control" role="group" aria-label="Tăng giảm hoặc nhập số lượng">
+                                        <form th:action="@{/cart/decrease}" method="post" class="form-inline">
+                                            <input type="hidden" name="itemId" th:value="${item.itemId}">
+                                            <button type="submit" title="Giảm 1" aria-label="Giảm số lượng">−</button>
+                                        </form>
+                                        <form th:action="@{/cart/update}" method="post" class="form-inline">
+                                            <input type="hidden" name="itemId" th:value="${item.itemId}">
+                                            <input type="text" name="quantity" th:value="${item.quantity}"
+                                                   class="pos-qty-input"
+                                                   onchange="this.form.submit()"
+                                                   title="Nhập số lượng mới rồi nhấn Enter"
+                                                   aria-label="Nhập số lượng mới">
+                                        </form>
+                                        <form th:action="@{/cart/increase}" method="post" class="form-inline">
+                                            <input type="hidden" name="itemId" th:value="${item.itemId}">
+                                            <button type="submit" title="Tăng 1" aria-label="Tăng số lượng">+</button>
+                                        </form>
+                                    </div>
+                                    <form th:action="@{/cart/remove}" method="post" class="form-inline">
                                         <input type="hidden" name="itemId" th:value="${item.itemId}">
-                                        <button type="submit" title="Giảm 1" aria-label="Giảm số lượng">−</button>
-                                    </form>
-                                    <form th:action="@{/cart/update}" method="post" class="form-inline">
-                                        <input type="hidden" name="itemId" th:value="${item.itemId}">
-                                        <input type="text" name="quantity" th:value="${item.quantity}"
-                                               class="pos-qty-input"
-                                               onchange="this.form.submit()"
-                                               title="Nhập số lượng mới rồi nhấn Enter"
-                                               aria-label="Nhập số lượng mới">
-                                    </form>
-                                    <form th:action="@{/cart/increase}" method="post" class="form-inline">
-                                        <input type="hidden" name="itemId" th:value="${item.itemId}">
-                                        <button type="submit" title="Tăng 1" aria-label="Tăng số lượng">+</button>
+                                        <button type="submit" class="pos-remove-btn" title="Xóa khỏi giỏ" aria-label="Xóa sản phẩm khỏi giỏ">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
+                                            </svg>
+                                        </button>
                                     </form>
                                 </div>
                                 <div class="fw-700 tabular" style="font-size:0.95rem"
