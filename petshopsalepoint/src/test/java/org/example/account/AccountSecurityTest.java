@@ -47,6 +47,21 @@ class AccountSecurityTest {
     }
 
     @Test
+    void missingLoginFieldsAreRejectedBeforeAuthentication() throws Exception {
+        mvc.perform(post("/login").with(csrf()))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?missing=both"));
+        mvc.perform(post("/login").with(csrf()).param("username", "   ").param("password", "secret"))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?missing=username"));
+        mvc.perform(post("/login").with(csrf()).param("username", "manager").param("password", ""))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?missing=password"));
+        mvc.perform(get("/login?missing=both"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Vui lòng nhập tên đăng nhập.")))
+                .andExpect(content().string(containsString("Vui lòng nhập mật khẩu.")))
+                .andExpect(content().string(not(containsString("hidden=\"hidden\""))));
+    }
+
+    @Test
     void badPasswordDoesNotStartAuthenticatedSession() throws Exception {
         mvc.perform(post("/login").with(csrf()).param("username", "manager").param("password", "wrong"))
                 .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?error"));

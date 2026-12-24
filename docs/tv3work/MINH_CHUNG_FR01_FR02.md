@@ -2,7 +2,7 @@
 
 **Phạm vi** · FR-01 và FR-02 của hệ thống Pet Shop Salespoint
 
-Bộ minh chứng gồm 10 ảnh gốc, bảng so sánh quyền và liên kết mã nguồn. Có thể dùng các ảnh giao diện ở mục 6.3 của báo cáo, kết quả kiểm thử ở mục 6.4 và lịch sử Git ở phụ lục D. Mã MC dùng để nhóm tra cứu. MC-06 sử dụng hai ảnh MC-02 và MC-03.
+Bộ minh chứng gồm 12 ảnh, bảng so sánh quyền và liên kết mã nguồn. Có thể dùng các ảnh giao diện ở mục 6.3 của báo cáo, kết quả kiểm thử ở mục 6.4 và lịch sử Git ở phụ lục D. Mã MC dùng để nhóm tra cứu. MC-06 sử dụng hai ảnh MC-02 và MC-03.
 
 > Trước khi công khai, kiểm tra tên đăng nhập tự điền ở MC-01, MC-04, MC-05, thanh dấu trang ở MC-07, MC-08 và phần giá trị băm ở MC-09. Nên dùng bản đã che thông tin riêng hoặc chụp lại bằng tài khoản mẫu.
 
@@ -31,6 +31,20 @@ Trang tổng quan hiển thị tài khoản `staff` và nhãn `ROLE_STAFF`. Nhâ
 Hệ thống giữ người dùng ở trang đăng nhập và hiển thị thông báo “Không thể đăng nhập. Vui lòng kiểm tra thông tin tài khoản.” Ảnh không cho biết trường nào sai. Ca kiểm thử sai mật khẩu được ghi trong bộ kiểm thử ở MC-10.
 
 ![Thông báo khi đăng nhập thất bại](minh-chung/FR01-FR02/MC-04-dang-nhap-that-bai.png)
+
+### MC-04a · Bỏ trống cả hai trường
+
+Khi người dùng nhấn **Đăng nhập vào hệ thống** mà chưa nhập thông tin, cả hai ô có viền đỏ. Biểu mẫu hiển thị đồng thời “Vui lòng nhập tên đăng nhập.” và “Vui lòng nhập mật khẩu.” Con trỏ đặt ở ô tên đăng nhập.
+
+![Hai thông báo khi bỏ trống biểu mẫu](minh-chung/FR01-FR02/MC-04a-bo-trong-hai-truong.png)
+
+### MC-04b · Bỏ trống mật khẩu
+
+Sau khi nhập `manager`, lỗi ở ô tên đăng nhập biến mất. Nhấn đăng nhập lần nữa, con trỏ chuyển đến ô mật khẩu và chỉ còn thông báo “Vui lòng nhập mật khẩu.”
+
+![Chỉ còn lỗi mật khẩu sau khi nhập tên đăng nhập](minh-chung/FR01-FR02/MC-04b-bo-trong-mat-khau.png)
+
+Khi kiểm tra trên Chrome, trình duyệt không gửi yêu cầu POST trong hai trường hợp trên và cả khi tên đăng nhập chỉ gồm khoảng trắng. [Biểu mẫu đăng nhập](../../petshopsalepoint/src/main/resources/templates/login.html) kiểm tra dữ liệu trên trình duyệt. [LoginValidationFilter](../../petshopsalepoint/src/main/java/org/example/config/LoginValidationFilter.java) kiểm tra lại trước khi xác thực trên máy chủ.
 
 ### MC-05 · Đăng xuất thành công
 
@@ -77,9 +91,13 @@ Maven báo BUILD SUCCESS cho [AccountSecurityTest](../../petshopsalepoint/src/te
 
 | Tổng số ca | Đạt | Thất bại | Lỗi | Bỏ qua |
 |---:|---:|---:|---:|---:|
-| 7 | 7 | 0 | 0 | 0 |
+| 8 | 8 | 0 | 0 | 0 |
 
-![Kết quả Maven chạy bảy ca kiểm thử trên H2](minh-chung/FR01-FR02/MC-10-ket-qua-kiem-thu-h2.png)
+Ca `missingLoginFieldsAreRejectedBeforeAuthentication` gửi trực tiếp yêu cầu thiếu cả hai trường, tên đăng nhập chỉ có khoảng trắng hoặc mật khẩu rỗng. Cả ba yêu cầu đều không được xác thực và được chuyển về biểu mẫu với lỗi tương ứng.
+
+[Trích nhật ký Maven ngày 24/12/2026](minh-chung/FR01-FR02/MC-10-h2.txt)
+
+![Trích kết quả Maven chạy tám ca kiểm thử trên H2](minh-chung/FR01-FR02/MC-10-ket-qua-kiem-thu-h2.png)
 
 ### MC-11 · Mã nguồn và commit triển khai FR-01, FR-02
 
@@ -102,7 +120,7 @@ Phụ lục D có thể dùng lại [ảnh commit ở MC-11](minh-chung/FR01-FR0
 
 ### MC-13 · Kiểm thử đăng nhập và phân quyền trên MySQL
 
-[Kết quả 8 ca kiểm thử](minh-chung/FR01-FR02/MC-13-kiem-thu-mysql.txt) · [Mã kiểm thử MySQL](../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityMySqlIT.java) · [7 ca kiểm thử dùng chung](../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java)
+[Kết quả 8 ca kiểm thử](minh-chung/FR01-FR02/MC-13-kiem-thu-mysql.txt) · [Mã kiểm thử MySQL](../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityMySqlIT.java) · [Mã kiểm thử dùng chung](../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java)
 
 Spring Boot và MockMvc chạy với MySQL 8.0.45 trên máy cục bộ. Bộ kiểm thử tạo một cơ sở dữ liệu tạm riêng, kiểm tra tên hệ quản trị và cơ sở dữ liệu đang kết nối qua JDBC. Sau khi chạy xong, hệ thống đã xóa cơ sở dữ liệu tạm.
 
@@ -120,5 +138,7 @@ Spring Boot và MockMvc chạy với MySQL 8.0.45 trên máy cục bộ. Bộ ki
 **Tổng cộng 8/8 ca đạt**, không có lỗi hoặc ca bỏ qua. Tệp kết quả trích từ Maven Surefire và nhật ký chạy, đã lược bỏ thông tin kết nối và dữ liệu nhạy cảm.
 
 ## 4. Kết luận
+
+MC-13 ghi nhận lần chạy MySQL trước khi bổ sung kiểm tra trường trống. Ca mới được kiểm tra trên H2 ở MC-10.
 
 Đã xác nhận FR-01 và các quy tắc truy cập FR-02 hiện có trên cả H2 và MySQL. Các kiểm thử MySQL sử dụng MockMvc. Khi có đầy đủ chức năng sản phẩm, kho và đơn hàng, cần thử lại với dữ liệu nghiệp vụ để kiểm tra số tồn sau thao tác bị từ chối và quyền xem từng đơn.

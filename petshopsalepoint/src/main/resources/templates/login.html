@@ -71,24 +71,33 @@
                 <span>Bạn đã đăng xuất thành công khỏi hệ thống.</span>
             </div>
 
-            <form th:action="@{/login}" method="post">
+            <form id="login-form" th:action="@{/login}" method="post" novalidate
+                  th:with="missing=${param.missing != null ? param.missing[0] : ''},
+                           usernameError=${missing == 'username' or missing == 'both'},
+                           passwordError=${missing == 'password' or missing == 'both'}">
                 <div class="form-group">
                     <label class="form-label" for="username">Tên đăng nhập <span class="required">*</span></label>
                     <input class="form-control" type="text" id="username" name="username"
-                           autocomplete="username" placeholder="VD: manager hoặc staff" required autofocus>
+                           autocomplete="username" placeholder="VD: manager hoặc staff" required
+                           aria-describedby="username-error" th:attr="aria-invalid=${usernameError}"
+                           th:classappend="${usernameError} ? 'is-invalid'" th:autofocus="${missing != 'password'}">
+                    <span class="form-error" id="username-error" th:hidden="${!usernameError}">Vui lòng nhập tên đăng nhập.</span>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="password">Mật khẩu <span class="required">*</span></label>
                     <div class="password-field">
                         <input class="form-control password-input" type="password" id="password" name="password"
-                               autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                               autocomplete="current-password" placeholder="Nhập mật khẩu" required
+                               aria-describedby="password-error" th:attr="aria-invalid=${passwordError}"
+                               th:classappend="${passwordError} ? 'is-invalid'" th:autofocus="${missing == 'password'}">
                         <button type="button" id="togglePwd" class="password-toggle" aria-label="Hiện hoặc ẩn mật khẩu">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
                             </svg>
                         </button>
                     </div>
+                    <span class="form-error" id="password-error" th:hidden="${!passwordError}">Vui lòng nhập mật khẩu.</span>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-lg btn-block mt-2">
@@ -115,6 +124,31 @@
 
 <script>
     (function () {
+        const form = document.getElementById("login-form");
+        const fields = [form.elements.username, form.elements.password];
+
+        function validate(field) {
+            const invalid = field.name === "username" ? !field.value.trim() : !field.value;
+            field.classList.toggle("is-invalid", invalid);
+            field.setAttribute("aria-invalid", String(invalid));
+            document.getElementById(field.id + "-error").hidden = !invalid;
+            return invalid;
+        }
+
+        form.addEventListener("submit", function (event) {
+            const errors = fields.filter(validate);
+            if (errors.length) {
+                event.preventDefault();
+                errors[0].focus();
+            }
+        });
+
+        fields.forEach(function (field) {
+            field.addEventListener("input", function () {
+                if (field.classList.contains("is-invalid")) validate(field);
+            });
+        });
+
         var btn = document.getElementById("togglePwd");
         var input = document.getElementById("password");
         if (btn && input) {
