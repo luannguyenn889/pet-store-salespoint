@@ -1,6 +1,7 @@
 package org.example.order;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -9,6 +10,7 @@ import java.util.Map;
 import javax.money.MonetaryAmount;
 
 import org.example.account.CurrentUserService;
+import org.example.order.OrderViews.OrderDashboardSummary;
 import org.example.order.OrderViews.OrderDetailView;
 import org.example.order.OrderViews.OrderLineView;
 import org.example.order.OrderViews.OrderSummaryView;
@@ -140,6 +142,58 @@ public class OrderService {
                         || v.shortId().toLowerCase(Locale.ROOT).contains(normalizedKeyword)
                         || v.sellerUsername().toLowerCase(Locale.ROOT).contains(normalizedKeyword))
                 .toList();
+    }
+
+    /**
+     * Tổng hợp số liệu đơn hàng cho trang chủ/dashboard theo đúng phạm vi vai trò (BR-10).
+     */
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF')")
+    @Transactional(readOnly = true)
+    public OrderDashboardSummary getDashboardSummary() {
+        UserAccount current = currentUserService.requireCurrentUser();
+        boolean isManager = current.hasRole(MANAGER_ROLE);
+
+        List<Order> completed = (isManager
+                ? orderManagement.findBy(OrderStatus.COMPLETED).toList()
+                : orderManagement.findBy(current).stream()
+                        .filter(o -> o.getOrderStatus() == OrderStatus.COMPLETED)
+                        .toList())
+                .stream()
+                .sorted(Comparator.comparing(Order::getDateCreated, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+
+        LocalDate today = LocalDate.now();
+        List<Order> todayOrders = completed.stream()
+                .filter(o -> o.getDateCreated() != null && o.getDateCreated().toLocalDate().isEqual(today))
+                .toList();
+
+        MonetaryAmount todayRevenue = Money.of(0, "VND");
+        long cashCount = 0;
+        long transferCount = 0;
+        long cardCount = 0;
+        for (Order order : todayOrders) {
+            todayRevenue = todayRevenue.add(order.getTotal());
+            PaymentType type = PaymentType.fromPaymentMethod(order.getPaymentMethod());
+            switch (type) {
+                case CASH -> cashCount++;
+                case BANK_TRANSFER -> transferCount++;
+                case CARD -> cardCount++;
+            }
+        }
+
+        List<OrderSummaryView> recent = completed.stream()
+                .limit(5)
+                .map(this::toSummary)
+                .toList();
+
+        return new OrderDashboardSummary(
+                OrderViews.formatVnd(todayRevenue),
+                todayOrders.size(),
+                completed.size(),
+                cashCount,
+                transferCount,
+                cardCount,
+                recent);
     }
 
     /**

@@ -60,4 +60,14 @@ public final class OrderViews {
             String totalFormatted,
             List<OrderLineView> lines) {
     }
+
+    public record OrderDashboardSummary(
+            String todayRevenueFormatted,
+            long todayOrderCount,
+            long totalOrderCount,
+            long cashCount,
+            long transferCount,
+            long cardCount,
+            List<OrderSummaryView> recentOrders) {
+    }
 }

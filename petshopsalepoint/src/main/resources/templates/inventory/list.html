@@ -22,7 +22,7 @@
                 <div>
                     <div class="fw-700" style="font-size:1.15rem">Theo dõi tồn kho &amp; Lịch sử nhập hàng</div>
                     <p class="page-subtitle">
-                        Số lượng tồn được quản lý qua <code>UniqueInventory</code> của Salespoint (<code>FR-05</code>) và lưu vết phiếu nhập trong <code>StockReceipt</code> (<code>FR-06</code>, <code>BR-12</code>).
+                        Cập nhật số lượng tồn kho hiện tại và theo dõi đầy đủ lịch sử từng lần nhập hàng.
                     </p>
                 </div>
                 <a th:href="@{/inventory/restock}" class="btn btn-primary btn-sm" sec:authorize="hasRole('MANAGER')">+ Tạo phiếu nhập hàng</a>
@@ -38,11 +38,11 @@
             <div class="tabs" role="tablist">
                 <a class="tab-btn" th:classappend="${activeTab == 'stock'} ? ' active'"
                    th:href="@{/inventory(tab='stock', keyword=${keyword})}">
-                    Tồn kho hiện tại (UniqueInventory)
+                    Tồn kho hiện tại
                 </a>
                 <a class="tab-btn" th:classappend="${activeTab == 'history'} ? ' active'"
                    th:href="@{/inventory(tab='history')}">
-                    Lịch sử phiếu nhập (StockReceipt · <span th:text="${#lists.size(receipts)}">0</span>)
+                    Lịch sử nhập kho (<span th:text="${#lists.size(receipts)}">0</span>)
                 </a>
             </div>
 
@@ -108,7 +108,7 @@
             <section th:if="${activeTab == 'history'}" class="card">
                 <div class="card-header">
                     <h2 class="card-title">Lịch sử phiếu nhập kho</h2>
-                    <span class="badge badge-info">Lưu vết theo BR-12</span>
+                    <span class="badge badge-info">Đã ghi nhận đầy đủ</span>
                 </div>
                 <div class="table-responsive">
                     <table class="data-table">

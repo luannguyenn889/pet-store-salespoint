@@ -1641,3 +1641,50 @@ a {
         box-shadow: none;
     }
 }
+
+/* Trang chủ Dashboard */
+.dashboard-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.recent-table {
+    min-width: 560px;
+}
+
+.order-link {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.order-link:hover {
+    text-decoration: underline;
+}
+
+.stock-alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.stock-alert-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.stock-alert-name {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.stock-alert-sku {
+    font-size: 0.74rem;
+}
+
+.quick-action-tile-link {
+    min-width: 0;
+}
