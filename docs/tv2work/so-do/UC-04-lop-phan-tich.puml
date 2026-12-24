@@ -1,0 +1,57 @@
+@startuml
+!pragma layout smetana
+title UC-04 · Lớp phân tích bán hàng tại quầy
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classBackgroundColor #F3FAF9
+skinparam classBorderColor #38786F
+hide circle
+
+class "Nhân viên bán hàng" as NhanVien {
+  tài khoản
+  vai trò
+}
+class "Giỏ hàng" as Gio {
+  phiên làm việc
+  tổng giỏ
+}
+class "Dòng giỏ" as DongGio {
+  số lượng yêu cầu
+  thành tiền
+}
+class "Sản phẩm" as MatHang {
+  SKU, tên, đơn giá
+  nhóm hàng, loại thú cưng
+  trạng thái bán, hạn dùng
+}
+class "Tồn kho" as Ton {
+  số lượng hiện có
+}
+class "Đơn hàng" as Don {
+  mã đơn, thời gian
+  trạng thái, tổng tiền
+}
+class "Dòng đơn" as DongDon {
+  mã sản phẩm, tên lúc bán
+  số lượng, thành tiền lúc bán
+}
+enum "Phương thức thanh toán" as CachTra {
+  Tiền mặt
+  Chuyển khoản
+  Thẻ
+}
+
+NhanVien "1" -- "0..*" Gio : lập theo phiên
+Gio "1" *-- "0..*" DongGio : gồm
+DongGio "0..*" --> "1" MatHang : yêu cầu
+MatHang "1" -- "0..1" Ton : theo dõi
+NhanVien "1" -- "0..*" Don : thực hiện
+Don "1" *-- "1..*" DongDon : gồm khi hoàn tất
+DongDon "0..*" --> "1" MatHang : tham chiếu mã
+Don --> "1" CachTra : ghi nhận
+Gio ..> Don : dữ liệu khi xác nhận thành công
+note bottom of DongDon
+Tên và thành tiền trên dòng đơn
+được ghi tại lúc bán.
+end note
+@enduml

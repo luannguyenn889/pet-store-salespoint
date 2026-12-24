@@ -6,6 +6,16 @@
 
 **Đơn kiểm chứng** `8b6e78d2-5e20-4259-93f2-4591f1f9d5ac` · nhân viên staff · Tiền mặt · CAT-01 × 3 · 150.000 đồng · COMPLETED.
 
+## Tổng hợp kết quả
+
+| Nội dung | Kết quả đã đối chiếu | Minh chứng |
+|---|---|---|
+| Giỏ hàng và tính tiền | Hai dòng hàng có tổng 160.000 đồng. Xóa dòng thứ hai còn 100.000 đồng. Số lượng sai bị từ chối. | [Giỏ hai dòng](FR07-FR08/MC-03-hai-dong-160k.png) · [Sau khi xóa](FR07-FR08/MC-04-xoa-dong-con-100k.png) · [9 ca IntelliJ](KIEM-THU-GIT/MC-27-intellij-cart-9-ca.png) |
+| Thanh toán và trừ tồn | Đơn 8B6E78D2 ghi 3 gói CAT-01, tổng 150.000 đồng. Tồn từ 12 xuống 9. | [Hóa đơn](FR09-FR11/MC-17-chi-tiet-hoa-don.png) · [Đối chiếu đơn và tồn](KIEM-THU-GIT/MC-25-mysql-don-dong-hang-va-ton.png) |
+| Từ chối và hoàn tác | Khi còn 9, thử bán 10 bị từ chối, tồn và số đơn giữ nguyên. Ca mô phỏng lỗi sau hoàn tất xác nhận rollback cả đơn và tồn, giỏ vẫn giữ 3 gói. | [Thông báo vượt tồn](FR09-FR11/MC-19-tu-choi-ban-vuot-ton.png) · [10 ca IntelliJ](KIEM-THU-GIT/MC-26-intellij-checkout-10-ca.png) |
+
+Kiểm thử Maven trên bản tích hợp đạt **45/45** sau merge cart và **55/55** sau merge checkout. Mỗi lượt gồm 15 ca trên MySQL 8.0.45 riêng. Ảnh giao diện và phpMyAdmin dùng cơ sở dữ liệu demo XAMPP mô tả ở trên. [Bản tích hợp cuối](https://github.com/luannguyenn889/pet-store-salespoint/commit/25cad0208a814ce02a00071239ceedeff03852f2)
+
 ## FR-07 và FR-08 · Giỏ hàng và tính tiền trên máy chủ
 
 | Mã | Thao tác đã chạy | Kết quả |
@@ -28,7 +38,7 @@
 | MC-16–17 | Chọn lại Tiền mặt, xác nhận và mở đơn từ thẻ kết quả | [Thẻ thanh toán thành công](FR09-FR11/MC-16-thanh-toan-thanh-cong.png) và [chi tiết đơn](FR09-FR11/MC-17-chi-tiet-hoa-don.png) đều ghi 150.000 đồng. |
 | MC-18–20 | Xem tồn, thử mua 10 rồi mở lại lịch sử | Kho [còn 9](FR09-FR11/MC-18-ton-kho-sau-ban.png), lần mua 10 [bị từ chối](FR09-FR11/MC-19-tu-choi-ban-vuot-ton.png) và [lịch sử chỉ có một đơn](FR09-FR11/MC-20-lich-su-sau-giao-dich-loi.png). |
 | MC-21–23 | Dùng cùng hóa đơn với manager và staff2 | [Quản lý mở được](FR09-FR11/MC-21-quan-ly-xem-don.png). [Danh sách staff2 không có đơn này](FR09-FR11/MC-22-nhan-vien-khac-khong-thay-don.png). [Truy cập trực tiếp bằng staff2 trả 403](FR09-FR11/MC-23-tu-choi-mo-don-cua-nguoi-khac.png). |
-| MC-29 | Khởi động lại Spring Boot, đăng nhập lại và mở mã đơn từ cùng MySQL | Hóa đơn 150.000 đồng vẫn mở được và tồn còn 9. [Ảnh](FR09-FR11/MC-29-hoa-don-sau-khoi-dong-lai.png) |
+| MC-29 | Khởi động lại Spring Boot, đăng nhập lại và mở mã đơn từ cùng cơ sở dữ liệu petshop_salespoint | Hóa đơn 150.000 đồng vẫn mở được và tồn còn 9. [Ảnh](FR09-FR11/MC-29-hoa-don-sau-khoi-dong-lai.png) |
 
 ## MySQL, IntelliJ và lịch sử Git
 
@@ -41,4 +51,4 @@
 | MC-30–32 | Ảnh trực tiếp trên GitHub ghi lại lịch sử trước khi tách chỉnh sửa bố cục giỏ khỏi commit giao diện thanh toán. | [Commit checkout](KIEM-THU-GIT/MC-30-commit-checkout-tren-github.png) · [Lịch sử feature/cart](KIEM-THU-GIT/MC-31-lich-su-feature-cart-tren-github.png) · [Commit giao diện](KIEM-THU-GIT/MC-32-commit-giao-dien-tren-github.png) |
 | MC-33 | Schema petshop_salespoint ở địa chỉ localhost được chỉ định. Trước khi nhập thêm 10 và bán, CAT-01 tồn 2 và chưa có đơn. | [Ảnh phpMyAdmin](KIEM-THU-GIT/MC-33-phpmyadmin-petshop-salespoint.png) |
 
-Bộ Maven đã chạy 55 ca qua dòng lệnh, gồm 15 lượt trên MySQL 8.0.45 riêng. Lượt demo trong ảnh được chạy trên petshop_salespoint. Ca rollback kiểm tra tồn quay lại 12, đơn mới bị hoàn tác và giỏ giữ 3 gói. Hai ảnh IntelliJ do TV2 chụp ghi lại 19 ca giỏ hàng và checkout, chạy bằng JDK 22. [Mã kiểm thử checkout](https://github.com/luannguyenn889/pet-store-salespoint/blob/feature/checkout/petshopsalepoint/src/test/java/org/example/checkout/CheckoutControllerTest.java)
+Hai ảnh IntelliJ do TV2 chụp ghi lại 19 ca của giỏ hàng và checkout, chạy bằng JDK 22. [Mã kiểm thử checkout](https://github.com/luannguyenn889/pet-store-salespoint/blob/feature/checkout/petshopsalepoint/src/test/java/org/example/checkout/CheckoutControllerTest.java)
