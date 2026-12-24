@@ -9,6 +9,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableMethodSecurity
@@ -29,6 +30,7 @@ public class SecurityConfig {
                             .hasRole("MANAGER")
                         .requestMatchers("/cart", "/cart/**", "/checkout").hasRole("STAFF")
                         .anyRequest().denyAll())
+                .addFilterBefore(new LoginValidationFilter(), UsernamePasswordAuthenticationFilter.class)
                 .formLogin(login -> login.loginPage("/login")
                         .defaultSuccessUrl("/", true).failureUrl("/login?error").permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout")

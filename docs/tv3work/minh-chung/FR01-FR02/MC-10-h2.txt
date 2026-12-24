@@ -1,0 +1,7 @@
+[INFO] Running org.example.account.AccountSecurityTest
+2026-12-24T20:09:08.604+07:00  INFO 36860 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:petshop_demo user=SA
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.200 s -- in org.example.account.AccountSecurityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  10.552 s
+[INFO] Finished at: 2026-12-24T20:09:14+07:00
