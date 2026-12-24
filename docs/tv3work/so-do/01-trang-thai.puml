@@ -23,11 +23,19 @@ skinparam packageBackgroundColor #FAFCFF
 skinparam packageFontSize 14
 skinparam padding 5
 hide empty description
+
 state "Đơn mới tạo\nOPEN" as OPEN
 state "Đã thanh toán\nPAID" as PAID
 state "Đã hoàn tất\nCOMPLETED" as COMPLETED #D5F5EB
-[*] --> OPEN
-OPEN --> PAID : payOrder()\n[đã chọn phương thức thanh toán]
-PAID --> COMPLETED : completeOrder()\n[đủ tồn kho] / cập nhật kho
+
+[*] --> OPEN : createAndCompleteOrder()\n[Giỏ hợp lệ, đã khóa và kiểm tra tồn kho]
+OPEN --> PAID : payOrder()\n[Thanh toán thành công]
+PAID --> COMPLETED : completeOrder()\n[Đủ hàng] / Salespoint trừ kho
 COMPLETED --> [*]
+
+note right of PAID #FFF3DF
+  **Hoàn tác giao dịch**
+  Nếu thanh toán hoặc hoàn tất đơn gặp lỗi,
+  hệ thống không lưu đơn và giữ nguyên tồn kho.
+end note
 @enduml

@@ -1,86 +1,83 @@
 # Rà soát thiết kế tài khoản, phân quyền và bán hàng
 
-**Đề tài 11 · Cửa hàng đồ dùng thú cưng**
+**Cập nhật ngày 24/12/2026** · Nhánh `feature/dev` · Mã nguồn `5c6b8fa`
 
-[PDF bốn trang](SO_DO_BAO_CAO.pdf) · [Phân tích và thiết kế chi tiết](TV3_PHAN_TICH_VA_THIET_KE.md)
+Cả 12 chức năng đã được tích hợp. Tám bộ kiểm thử ghi nhận 55 ca đạt. Bốn sơ đồ đã được cập nhật và xuất lại ngày 24/12/2026.
 
-## 1. Chọn hình cho báo cáo
+## 1. Hình dùng cho báo cáo
 
-Dùng ảnh PNG để chèn vào Word. Mỗi ảnh có một tệp PlantUML để chỉnh sửa. PDF sắp theo thứ tự các mục trong mẫu báo cáo.
+[PDF bốn trang](SO_DO_BAO_CAO.pdf) trình bày các hình theo thứ tự trong báo cáo. Dùng ảnh PNG để chèn vào Word.
 
-| Mục | Tên hình đề xuất | Ảnh | Nguồn |
+| Mục | Sơ đồ | Ảnh | Nguồn |
 |---|---|---|---|
-| 3.4 | Vòng đời đơn hàng tại quầy | [PNG](so-do/01-trang-thai.png) | [PlantUML](so-do/01-trang-thai.puml) |
-| 4.1–4.2 | Các thành phần của ứng dụng và phụ thuộc vào Salespoint | [PNG](so-do/02-thanh-phan.png) | [PlantUML](so-do/02-thanh-phan.puml) |
-| 4.3 | Thiết kế lớp tài khoản, thanh toán và đơn hàng | [PNG](so-do/03-lop-thiet-ke.png) | [PlantUML](so-do/03-lop-thiet-ke.puml) |
-| 4.6 | Mô hình dữ liệu logic của cửa hàng | [PNG](so-do/04-du-lieu.png) | [PlantUML](so-do/04-du-lieu.puml) |
+| 3.4 | Vòng đời đơn hàng | [PNG](so-do/01-trang-thai.png) | [PlantUML](so-do/01-trang-thai.puml) |
+| 4.1–4.2 | Thành phần hệ thống | [PNG](so-do/02-thanh-phan.png) | [PlantUML](so-do/02-thanh-phan.puml) |
+| 4.3 | Thiết kế lớp | [PNG](so-do/03-lop-thiet-ke.png) | [PlantUML](so-do/03-lop-thiet-ke.puml) |
+| 4.6 | Mô hình dữ liệu | [PNG](so-do/04-du-lieu.png) | [PlantUML](so-do/04-du-lieu.puml) |
 
-Các sơ đồ mô tả thiết kế dự kiến. Các lớp do nhóm đề xuất cần được đối chiếu lại với mã nguồn sau khi lập trình. Sơ đồ lớp tập trung vào tài khoản và đơn hàng để ghép vào sơ đồ lớp chung của nhóm.
-
-## 2. Kết quả rà soát từng sơ đồ
+## 2. Đối chiếu sơ đồ với mã nguồn
 
 ### 2.1. Vòng đời đơn hàng
 
-![Vòng đời đơn hàng](so-do/01-trang-thai.png)
+Khi nhân viên xác nhận thanh toán, [CheckoutService.checkout()](../../petshopsalepoint/src/main/java/org/example/checkout/CheckoutService.java) kiểm tra giỏ hàng và phương thức thanh toán. Dịch vụ khóa từng sản phẩm theo thứ tự mã định danh, lấy lại giá hiện hành, lập lại giỏ và kiểm tra tồn kho. Nếu số lượng vượt tồn ở bước này, hệ thống từ chối trước khi tạo đơn.
 
-Một giỏ hàng chưa tạo ra đơn. Khi nhân viên xác nhận bán, hệ thống tạo đơn ở trạng thái OPEN. Phương thức payOrder chuyển đơn sang PAID nếu đáp ứng điều kiện thanh toán. Khi completeOrder thành công và giao dịch được ghi nhận, đơn ở trạng thái COMPLETED.
+[OrderService.createAndCompleteOrder()](../../petshopsalepoint/src/main/java/org/example/order/OrderService.java) xác định người bán từ phiên đăng nhập và tạo đơn. Phương thức nội bộ `savePayAndComplete()` lần lượt gọi `save()`, `payOrder()` và `completeOrder()` của Salespoint. Đơn đi qua ba trạng thái `OPEN → PAID → COMPLETED`. Salespoint trừ kho khi hoàn tất đơn trong cùng giao dịch.
 
-- Mũi tên từ điểm bắt đầu và mũi tên tới điểm kết thúc không có nhãn. Dấu ngoặc vuông biểu thị điều kiện. Phần sau dấu gạch chéo là hành động nghiệp vụ.
-- Điều kiện đủ hàng thể hiện quy tắc bán tại quầy. Trong Salespoint, sự kiện OrderCompleted kích hoạt kiểm tra và cập nhật tồn theo cấu hình mặc định. Nếu bước này thất bại, giao dịch phải hoàn tác.
-- CANCELED dành cho thao tác hủy chủ động. Nhóm chưa chọn chức năng hủy đơn nên hình chỉ trình bày luồng bán thành công. Không dùng CANCELLED hoặc biến lỗi thanh toán thành một đơn đã hủy.
+`ROLLBACK` là kết quả xử lý lỗi của giao dịch. Hình 3.4 dùng ghi chú để tránh nhầm với trạng thái lưu trong `orders.order_status`. MySQL chỉ cho phép `OPEN`, `PAID`, `COMPLETED` và `CANCELED`. Khi giao dịch bị hoàn tác, hệ thống không ghi thêm đơn và không làm giảm tồn kho. Hủy đơn chủ động nằm ngoài luồng bán hiện tại.
 
-### 2.2. Sơ đồ thành phần
+### 2.2. Thành phần và phân quyền
 
-![Các thành phần và quan hệ phụ thuộc](so-do/02-thanh-phan.png)
+- [CurrentUserService](../../petshopsalepoint/src/main/java/org/example/account/CurrentUserService.java) lấy người đang đăng nhập qua `AuthenticationManagement.getCurrentUser()`. Sơ đồ thành phần đã thể hiện quan hệ phụ thuộc này.
+- `OrderService` dùng `UserAccountManagement` để tra tên người bán. Quản lý xem được các đơn đã hoàn tất của cửa hàng. Nhân viên chỉ xem được đơn đã hoàn tất của mình.
+- [AccountController.home()](../../petshopsalepoint/src/main/java/org/example/account/AccountController.java) lấy thông tin kho qua `InventoryService.getInventoryViews(null)` và số liệu đơn hàng qua `OrderService.getDashboardSummary()`. Số liệu đơn trên trang chủ cũng tuân theo phạm vi xem của từng vai trò.
 
-Mỗi khối có ký hiệu thành phần UML. Mũi tên nét đứt đi từ thành phần sử dụng đến thành phần mà nó phụ thuộc. Các khối xanh lục là mô-đun Salespoint. Giao diện, các controller và nghiệp vụ cùng chạy trong ứng dụng Spring Boot.
+### 2.3. Lớp thiết kế
 
-Hai quan hệ dễ đọc nhầm khi trình bày là quan hệ bảo mật và cập nhật kho. Spring MVC sử dụng cơ chế bảo vệ của Spring Security. Bộ lọc kiểm tra yêu cầu trước khi controller xử lý. Catalog và Inventory phụ thuộc vào loại sự kiện OrderCompleted do Orders định nghĩa. Vì vậy mũi tên phụ thuộc hướng về Orders dù sự kiện do Orders phát ra.
-
-### 2.3. Sơ đồ lớp thiết kế
-
-![Các lớp tài khoản và đơn hàng](so-do/03-lop-thiet-ke.png)
-
-| Quan hệ | Lý do chọn |
+| Lớp | Trách nhiệm trên hình 4.3 |
 |---|---|
-| CheckoutService phụ thuộc InventoryService và OrderService | Dịch vụ thanh toán kiểm tra giỏ, nhận các dòng đã kiểm tra rồi yêu cầu tạo đơn. |
-| OrderController phụ thuộc OrderService | Cả danh sách và chi tiết đều đi qua nơi kiểm tra quyền xem đơn. |
-| CurrentUserService phụ thuộc AuthenticationManagement | Lấy người đang đăng nhập từ phiên ở máy chủ, không nhận mã người bán từ biểu mẫu. |
-| CheckoutService và OrderService cùng dùng OrderManagement | OrderService tạo, lưu và truy vấn. CheckoutService điều phối thanh toán và hoàn tất trong cùng giao dịch. |
-| Order hợp thành OrderLine | Hình thoi đặc ở phía Order. Một dòng thuộc đúng một đơn. Đơn mới có thể tạm thời có 0 dòng, đơn đã bán phải có ít nhất 1 dòng. |
+| [CheckoutController](../../petshopsalepoint/src/main/java/org/example/checkout/CheckoutController.java) | Phương thức `checkout()` nhận bốn tham số. Hình đã bổ sung `RedirectAttributes redirect` sau `rawPaymentType`. |
+| `CheckoutService` | Điều phối giao dịch, gọi `InventoryService` để khóa và kiểm tra hàng, chuyển giỏ đã kiểm tra cùng `PaymentType` sang `OrderService`, rồi trả về `Receipt`. |
+| `OrderService` | Gọi `OrderManagement` để lưu, thanh toán và hoàn tất đơn. Hình đã bổ sung quan hệ phụ thuộc vào `UserAccountManagement` khi tra tên người bán. |
+| `OrderController` | Gọi `findVisibleOrders()` và `getVisibleOrder()` để lấy danh sách và chi tiết theo quyền. |
 
-Order lưu userAccountIdentifier. Đã bỏ đường liên kết trực tiếp dễ khiến người đọc hiểu rằng Order giữ một đối tượng UserAccount. OrderManagement và AuthenticationManagement là giao diện. Các phương thức của OrderManagement trong hình đã được cụ thể hóa theo kiểu Order. ValidatedLine là kiểu dữ liệu nhóm đề xuất để chuyển sản phẩm và số lượng đã kiểm tra.
+Khi ghép với [sơ đồ chung](../UML_PLANTUML.md), dùng chữ ký `createAndCompleteOrder(Cart, PaymentType)` cho luồng tại quầy. Bản thiết kế ban đầu dùng `ValidatedLine` và giao việc gọi `payOrder()` cho `CheckoutService`. Hai chi tiết này đã thay đổi khi triển khai.
 
-### 2.4. Sơ đồ dữ liệu logic
+### 2.4. Đối chiếu dữ liệu trên MySQL
 
-![Quan hệ dữ liệu nghiệp vụ](so-do/04-du-lieu.png)
+Ngày 24/12, đã kiểm tra cột, khóa và bảng nối trong `information_schema.COLUMNS` và `information_schema.KEY_COLUMN_USAGE` của cơ sở dữ liệu `petshop_salespoint` trên MySQL 8.0.45.
 
-ERD dùng ký hiệu chân quạ. Vòng tròn biểu thị tùy chọn, vạch đứng biểu thị một và chân quạ biểu thị nhiều. Đường nét đứt ở đây chỉ quan hệ truy vết theo mã hoặc tên. Đây là quy ước của bản vẽ, không phải ràng buộc khóa ngoại đã kiểm tra trong MySQL.
-
-| Dữ liệu | Kết quả đối chiếu với Salespoint 10.0.0 |
+| Dữ liệu | Kết quả đối chiếu |
 |---|---|
-| Tài khoản và vai trò | UserAccount lưu roles dưới dạng tập giá trị Role qua ElementCollection. Vai trò tài khoản thể hiện tập giá trị này. |
-| Sản phẩm và nhãn | Product có tập categories. Nhóm bổ sung SKU, nhóm hàng, loại thú cưng, trọng lượng, hạn dùng và trạng thái kinh doanh. |
-| Tồn hiện tại | UniqueInventoryItem liên kết một-một với Product, cột liên kết có tính duy nhất. Một sản phẩm có tối đa một bản ghi tồn theo mô hình nhóm chọn. |
-| Đơn hàng và người bán | Order lưu mã tài khoản. Mối liên hệ người bán ở mức nghiệp vụ chưa chứng minh có khóa ngoại trực tiếp. |
-| Đơn và dòng đơn | Order khai báo OneToMany với cascade ALL. Không có JoinColumn trên bộ sưu tập này. Cần kiểm tra bảng nối Hibernate sinh ra trước khi coi order_line.order_id trong SQL mẫu là cột thật. |
-| Tên và giá lúc bán | OrderLine giữ mã, tên sản phẩm, số lượng và thành tiền dòng. Với số lượng nguyên dương và không giảm giá, lấy thành tiền chia số lượng để hiển thị đơn giá. |
-| Phiếu nhập | StockReceipt là phần nhóm dự kiến bổ sung. Theo SQL mẫu, performed_by lưu tên tài khoản lúc nhập. |
+| Tài khoản và vai trò | `user_account_roles.user_account_user_account_id` là khóa ngoại tới `user_account`. Hai cột `username` và `email` có ràng buộc duy nhất. |
+| Đơn hàng | `orders.payment_method` có kiểu `LONGBLOB`. Cột `user_account_id` lưu mã người bán, không có khóa ngoại trực tiếp tới `user_account`. |
+| Dòng đơn | `orders_order_lines` liên kết `orders` với `order_line` qua hai khóa ngoại. Bảng `order_line` lưu tên sản phẩm, số lượng và thành tiền tại thời điểm bán. |
+| Phụ phí | ERD đã tách `charge_line` và bảng nối `orders_charge_lines` với hai cột `order_order_id` và `charge_lines_id`. |
+| Sản phẩm và tồn kho | `product.sku` là `VARCHAR(50)` và có ràng buộc duy nhất. `unique_inventory_item.product_product_id` vừa là khóa ngoại vừa có ràng buộc duy nhất. |
+| Phiếu nhập | `stock_receipt` đã được triển khai. Cột `product_sku` có kiểu `VARCHAR(50)`. Cột `performed_by` là `VARCHAR(100)`. |
 
-## 3. Đối chiếu bốn hình bằng một giao dịch
+## 3. Minh chứng và kết quả kiểm thử
 
-1. Nhân viên A xác nhận bán 3 gói CAT-01 giá 50.000 đồng/gói khi kho còn 12. CurrentUserService xác định người bán từ phiên.
-2. CheckoutService kiểm tra sản phẩm và số lượng. OrderService ghi mã tài khoản A, tên hàng, số lượng 3 và thành tiền 150.000 đồng.
-3. CheckoutService gọi payOrder rồi completeOrder. Với cấu hình mặc định, Inventory xử lý sự kiện hoàn tất. Tồn phải còn 9, không được gọi thêm một lần trừ thủ công.
-4. A và quản lý mở được đơn. Nhân viên B không xem được đơn của A. Giá mới trong danh mục không thay đổi số tiền 150.000 đồng đã ghi.
-5. Nếu A mua tiếp 10 gói, phải từ chối, giữ tồn 9 và không ghi thêm đơn hoàn tất. Đây là tình huống cần kiểm thử khi tích hợp.
+Theo [minh chứng của TV2](../tv2work/minh-chung/README.md), trước khi bán, kho có 12 gói CAT-01. Nhân viên bán 3 gói với giá 50.000 đồng/gói. Đơn hoàn tất có tổng tiền 150.000 đồng và kho còn 9 gói. Lần bán tiếp theo yêu cầu 10 gói bị từ chối. Quản lý xem được đơn, nhân viên khác không mở được chi tiết đơn của người bán.
 
-## 4. Phạm vi kiểm tra và việc còn lại
+Các báo cáo Maven Surefire tạo lúc 07:18 ngày 24/12 trong `petshopsalepoint/target/surefire-reports/` ghi nhận kết quả sau.
 
-- [x] Đối chiếu ký hiệu trạng thái, thành phần, lớp, quan hệ phụ thuộc và bội số theo [UML 2.5.1 của OMG](https://www.omg.org/spec/UML/2.5.1/).
-- [x] Đối chiếu mã nguồn thư viện salespoint-framework-10.0.0-sources.jar theo [pom.xml](../../petshopsalepoint/pom.xml) với [SQL thiết kế](../../petshopsalepoint/src/main/resources/db/schema.sql).
-- [x] Kết xuất bốn nguồn PlantUML sang PNG và kiểm tra trực quan bố cục bốn trang PDF.
-- [ ] Khi triển khai, đối chiếu cột, khóa, bảng nối và cách lưu phương thức thanh toán với DDL thật do Hibernate sinh ra. Order dùng trường paymentMethod có ánh xạ Lob, trong khi SQL mẫu dự kiến VARCHAR.
-- [ ] Chạy thử giao dịch thành công và thất bại, kiểm tra quyền xem đơn, đối chiếu lại tên lớp và phương thức của nhóm trước khi chốt báo cáo.
+| Phạm vi | Bộ kiểm thử | Số ca đạt |
+|---|---|---:|
+| Tài khoản và phân quyền | AccountSecurityTest | 7/7 |
+| Sản phẩm và tồn kho | CatalogManagementTest, InventoryManagementTest | 9/9 |
+| Giỏ hàng và thanh toán | CartControllerTest, CheckoutControllerTest | 19/19 |
+| Đơn hàng và lịch sử | OrderFlowAndHistoryTest | 5/5 |
+| Tích hợp MySQL | AccountSecurityMySqlIT, OrderFlowAndHistoryMySqlIT | 15/15 |
+| **Tổng** | **40 ca H2 và 15 ca MySQL** | **55/55** |
 
-Khi cập nhật [sơ đồ chung](../UML_PLANTUML.md), cần thống nhất cách viết CANCELED, cơ chế cập nhật tồn kho và trách nhiệm lưu đơn của OrderService. Tài liệu chung vẫn được giữ nguyên.
+Không có ca lỗi, thất bại hoặc bị bỏ qua trong tám bộ trên. Các ca kiểm thử thanh toán bao gồm hoàn tác khi phát sinh lỗi sau bước hoàn tất đơn và hai nhân viên cùng bán đơn vị hàng cuối cùng. Kết quả trên lấy từ báo cáo có sẵn, chưa bao gồm kiểm tra trực quan giao diện Dashboard theo từng vai trò.
+
+## 4. Việc còn lại trước khi chốt báo cáo
+
+- [x] Đối chiếu luồng thanh toán, trừ kho, quyền xem đơn và số liệu trang chủ với mã nguồn đã tích hợp.
+- [x] Kiểm tra các bảng, kiểu dữ liệu và khóa liên quan đến đơn hàng, tồn kho và phiếu nhập trên MySQL.
+- [x] Kiểm tra báo cáo H2 và MySQL. Tài liệu liên quan gồm [minh chứng tài khoản](MINH_CHUNG_FR01_FR02.md), [minh chứng đơn hàng](MINH_CHUNG_FR10_FR12.md) và minh chứng bán hàng của TV2.
+- [x] Chỉnh bốn nguồn PlantUML theo mục 2.
+- [ ] Đồng bộ các thay đổi với [tài liệu phân tích và thiết kế](TV3_PHAN_TICH_VA_THIET_KE.md) cùng sơ đồ chung.
+- [x] Xuất lại bốn ảnh PNG và PDF, kiểm tra chữ, đường nối và bố cục trước khi chèn vào Word.
+- [ ] Đối chiếu số liệu trang chủ với đơn đã hoàn tất trong ngày ở cả hai vai trò và lưu ảnh minh chứng.

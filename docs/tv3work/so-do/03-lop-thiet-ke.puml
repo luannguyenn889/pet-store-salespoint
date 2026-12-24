@@ -25,40 +25,63 @@ skinparam padding 5
 hide empty members
 hide circle
 skinparam classFontStyle bold
-class CheckoutService {
-  +checkout(cart: Cart, payment: PaymentMethod): Order
+
+class AccountController {
+  +login(principal): String
+  +home(model): String
+}
+class CheckoutController {
+  +checkout(cart, session, rawPaymentType, redirect): String
 }
 class OrderController {
-  +listOrders(): String
-  +showOrder(id: OrderIdentifier): String
+  +list(keyword, payment, model): String
+  +detail(id, model): String
+}
+class CheckoutService {
+  +checkout(cart: Cart, paymentType: PaymentType): Receipt
 }
 class OrderService {
-  +createOrder(seller: UserAccount, lines: List<ValidatedLine>, payment: PaymentMethod): Order
-  +listVisibleOrders(): List<Order>
-  +getVisibleOrder(id: OrderIdentifier): Order
+  +createAndCompleteOrder(cart: Cart, paymentType: PaymentType): OrderIdentifier
+  +findVisibleOrders(keyword, paymentFilter): List<OrderSummaryView>
+  +getVisibleOrder(rawOrderId: String): OrderDetailView
+  +getDashboardSummary(): OrderDashboardSummary
+}
+class InventoryService {
+  +lockProductForStockUpdate(id: ProductIdentifier): Optional<PetProduct>
+  +validateStockForCart(cart: Cart): void
+  +getInventoryViews(keyword: String): List<InventoryItemView>
+  +restock(productId, qty, note): StockReceipt
 }
 class CurrentUserService {
   +requireCurrentUser(): UserAccount
 }
-class InventoryService {
-  +validate(cart: Cart): List<ValidatedLine>
+enum PaymentType {
+  CASH
+  BANK_TRANSFER
+  CARD
+  +toPaymentMethod(): PaymentMethod
 }
 interface AuthenticationManagement <<interface>> #D5F5EB {
   +getCurrentUser(): Optional<UserAccount>
 }
-interface "OrderManagement" as OM <<interface>> #D5F5EB {
+interface "OrderManagement<Order>" as OM <<interface>> #D5F5EB {
   +save(order: Order): Order
   +payOrder(order: Order): boolean
   +completeOrder(order: Order): void
   +get(id: OrderIdentifier): Optional<Order>
+  +findBy(status: OrderStatus): Streamable<Order>
+  +findBy(user: UserAccount): Streamable<Order>
 }
+interface UserAccountManagement #D5F5EB
 class UserAccount #D5F5EB {
   +getId(): UserAccountIdentifier
+  +getUsername(): String
 }
 class Order #D5F5EB {
   -userAccountIdentifier: UserAccountIdentifier
   -orderStatus: OrderStatus
   +addOrderLine(product: Product, quantity: Quantity): OrderLine
+  +addChargeLine(amount: MonetaryAmount, desc: String): ChargeLine
   +getTotal(): MonetaryAmount
 }
 class OrderLine #D5F5EB {
@@ -67,13 +90,19 @@ class OrderLine #D5F5EB {
   -price: MonetaryAmount
   -quantity: Quantity
 }
+
+AccountController ..> CurrentUserService
+AccountController ..> InventoryService
+AccountController ..> OrderService
+CheckoutController ..> CheckoutService
 OrderController ..> OrderService
 CheckoutService ..> InventoryService
 CheckoutService ..> OrderService
-CheckoutService ..> CurrentUserService
-CheckoutService ..> OM
+CheckoutService ..> PaymentType
 OrderService ..> CurrentUserService
+OrderService ..> UserAccountManagement
 OrderService ..> OM
+OrderService ..> PaymentType
 CurrentUserService ..> AuthenticationManagement
 AuthenticationManagement ..> UserAccount
 OM ..> Order

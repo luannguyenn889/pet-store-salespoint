@@ -23,72 +23,95 @@ skinparam packageBackgroundColor #FAFCFF
 skinparam packageFontSize 14
 skinparam padding 5
 hide circle
-entity "Tài khoản" as U #D5F5EB {
-  * userAccountId : PK
+
+entity "user_account\n(Salespoint)" as U #D5F5EB {
+  * user_account_id : varchar(255) <<PK>>
   --
-  username : unique
-  password
-  enabled
+  username : varchar(255) <<UNIQUE>>
+  value : varchar(255) (BCrypt)
+  email : varchar(255) <<UNIQUE>>
+  firstname : varchar(255)
+  lastname : varchar(255)
+  enabled : bit(1)
 }
-entity "Vai trò tài khoản" as R #D5F5EB {
-  * userAccountId : PK
-  * roleName : PK
+entity "user_account_roles\n(Salespoint)" as R #D5F5EB {
+  * user_account_user_account_id : varchar(255) <<FK>>
+  * name : varchar(255)
 }
-entity "Đơn hàng" as O #D5F5EB {
-  * orderId : PK
+entity "orders\n(Salespoint)" as O #D5F5EB {
+  * order_id : varchar(255) <<PK>>
   --
-  userAccountIdentifier
-  dateCreated
-  orderStatus
-  paymentMethod
+  user_account_id : varchar(255)
+  date_created : datetime(6)
+  order_status : enum(CANCELED,COMPLETED,OPEN,PAID)
+  payment_method : longblob
 }
-entity "Dòng đơn hàng" as L #D5F5EB {
-  * orderLineId : PK
+entity "orders_order_lines\n(Salespoint Join)" as OL #D5F5EB {
+  * order_lines_order_line_id : varchar(255) <<PK,FK>>
   --
-  productIdentifier
-  productName
-  quantity
-  price
+  order_order_id : varchar(255) <<FK>>
 }
-entity "Sản phẩm" as P {
-  * productId : PK
+entity "order_line\n(Salespoint)" as L #D5F5EB {
+  * order_line_id : varchar(255) <<PK>>
   --
-  sku : unique
-  name
-  price
-  productCategory
-  petType
-  weightGrams
-  expiryDate
-  active
+  product_id : varchar(255)
+  product_name : varchar(255)
+  price : varchar(255)
+  quantity_amount : decimal(38,2)
+  quantity_metric : tinyint
 }
-entity "Nhãn sản phẩm" as C #D5F5EB {
-  * productId : PK
-  * category : PK
-}
-entity "Tồn kho" as I #D5F5EB {
-  * inventoryItemId : PK
+entity "orders_charge_lines" as OC #D5F5EB {
+  * charge_lines_id : varchar(255) <<PK>>
   --
-  productId : unique
-  quantity
+  order_order_id : varchar(255) <<FK>>
 }
-entity "Phiếu nhập" as S {
-  * id : PK
+entity "charge_line" as CL #D5F5EB {
+  * id : varchar(255) <<PK>>
   --
-  productId
-  productSku
-  productName
-  quantityAdded
-  performedBy
-  createdAt
-  note
+  description : varchar(255)
+  price : varchar(255)
 }
-U ||--o{ R : có
+entity "product\n(PetProduct extends Product)" as P {
+  * product_id : varchar(255) <<PK>>
+  --
+  dtype : varchar(31)
+  sku : varchar(50) <<UNIQUE>>
+  name : varchar(255)
+  price : varchar(255)
+  metric : tinyint
+  product_category : enum(ACCESSORY,FOOD,TOY)
+  pet_type : enum(ALL,BIRD,CAT,DOG,FISH,SMALL_PET)
+  weight_grams : int
+  expiry_date : date
+  active : bit(1)
+  description : varchar(1000)
+}
+entity "unique_inventory_item\n(Salespoint)" as I #D5F5EB {
+  * inventory_item_id : varchar(255) <<PK>>
+  --
+  product_product_id : varchar(255) <<UNIQUE,FK>>
+  quantity_amount : decimal(38,2)
+  quantity_metric : tinyint
+}
+entity "stock_receipt\n(Nhóm mở rộng)" as S {
+  * id : bigint <<PK>>
+  --
+  product_id : varchar(255)
+  product_sku : varchar(50)
+  product_name : varchar(255)
+  quantity_added : int
+  performed_by : varchar(100)
+  created_at : datetime(6)
+  note : varchar(500)
+}
+
+U ||--o{ R : vai trò
 U ||..o{ O : người bán
-O ||--o{ L : gồm
-P ||..o{ L : hàng đã bán
-P ||--o| I : số tồn
-P ||--o{ C : có
-P ||--o{ S : nhập
-U ||..o{ S : người nhập
+O ||--o{ OL : gồm
+OL |o--|| L : chi tiết
+O ||--o{ OC : phụ phí
+OC |o..|| CL : chi tiết
+P ||..o{ L : snapshot hàng bán
+P ||--o| I : tồn kho
+P ||..o{ S : nhập kho
 @enduml

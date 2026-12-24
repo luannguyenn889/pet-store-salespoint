@@ -23,34 +23,39 @@ skinparam packageBackgroundColor #FAFCFF
 skinparam packageFontSize 14
 skinparam padding 5
 skinparam componentStyle uml2
+
 component "Giao diện web\nThymeleaf" as UI
-component "Spring Security" as Security
-component "Spring MVC\nCác controller" as Web
-component "Thanh toán" as Sale
-component "Sản phẩm và kho" as Stock
-component "Đơn hàng" as Orders
-component "Tài khoản hiện tại" as Current
-component "Catalog và Inventory" as Inv #D5F5EB
-component "Orders" as OM #D5F5EB
-component "User Accounts" as UA #D5F5EB
-component "Lưu trữ qua JPA" as Store
+component "Spring Security\n(SecurityConfig)" as Security
+component "Spring MVC\nAccount / Catalog / Inventory\nCart / Checkout / Order Controllers" as Web
+component "CatalogService\n& InventoryService" as Stock
+component "CartService\n& CheckoutService" as Sale
+component "OrderService" as Orders
+component "CurrentUserService" as Current
+component "Salespoint\nCatalog & UniqueInventory" as Inv #D5F5EB
+component "Salespoint\nOrderManagement" as OM #D5F5EB
+component "Salespoint\nUserAccountManagement" as UA #D5F5EB
+component "Salespoint\nAuthenticationManagement" as Auth #D5F5EB
+component "MySQL 8\n(Spring Data JPA / Hibernate)" as Store
+
 UI ..> Web
 Web ..> Security
+Web ..> Stock
 Web ..> Sale
 Web ..> Orders
-Web ..> Stock
-Sale ..> Orders
-Sale ..> Stock
-Sale ..> Current
-Sale ..> OM
+Web ..> Current
+
+Sale ..> Stock : kiểm tra & khóa tồn
+Sale ..> Orders : createAndCompleteOrder()
 Orders ..> OM
 Orders ..> Current
+Orders ..> UA : tra tên người bán
 Stock ..> Inv
 Stock ..> Current
-Stock ..> Store : phiếu nhập
+Stock ..> Store : StockReceipt
+
 Security ..> UA
-Current ..> UA
-Inv ..> OM : nhận OrderCompleted
+Current ..> Auth
+Inv ..> OM : lắng nghe OrderCompleted\n(trừ tồn kho)
 Inv ..> Store
 OM ..> Store
 UA ..> Store
