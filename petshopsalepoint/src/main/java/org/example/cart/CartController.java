@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.example.checkout.CartPaymentSelection;
 import org.example.catalog.PetProduct;
 import org.example.catalog.PetType;
 import org.example.inventory.InventoryService;
@@ -32,10 +34,20 @@ public class CartController {
 
     private final CartService cartService;
     private final InventoryService inventoryService;
+    private final CartPaymentSelection paymentSelection;
 
-    public CartController(CartService cartService, InventoryService inventoryService) {
+    public CartController(CartService cartService, InventoryService inventoryService,
+                          CartPaymentSelection paymentSelection) {
         this.cartService = cartService;
         this.inventoryService = inventoryService;
+        this.paymentSelection = paymentSelection;
+    }
+
+    @ModelAttribute
+    void rememberPaymentSelection(HttpServletRequest request) {
+        if ("POST".equals(request.getMethod())) {
+            paymentSelection.remember(request.getParameter("paymentType"));
+        }
     }
 
     @ModelAttribute("cart")
@@ -76,6 +88,7 @@ public class CartController {
 
         boolean cartCreated = Boolean.TRUE.equals(session.getAttribute(SESSION_CART_CREATED));
         model.addAttribute("cartCreated", cartCreated);
+        model.addAttribute("selectedPaymentType", paymentSelection.getSelected());
         model.addAttribute("products", sortedProducts);
         model.addAttribute("stockMap", stockMap);
         model.addAttribute("statusMap", statusMap);
@@ -93,6 +106,7 @@ public class CartController {
                       HttpSession session,
                       RedirectAttributes redirectAttributes) {
         cartService.clearCart(cart);
+        paymentSelection.reset();
         session.setAttribute(SESSION_CART_CREATED, true);
         redirectAttributes.addFlashAttribute("successMessage", "Đã tạo giỏ hàng mới cho lượt bán hiện tại.");
         return "redirect:/cart";
