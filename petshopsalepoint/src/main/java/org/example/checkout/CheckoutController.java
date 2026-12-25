@@ -28,9 +28,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CheckoutController {
     private static final Logger LOG = LoggerFactory.getLogger(CheckoutController.class);
     private final CheckoutService checkoutService;
+    private final CartPaymentSelection paymentSelection;
 
-    public CheckoutController(CheckoutService checkoutService) {
+    public CheckoutController(CheckoutService checkoutService, CartPaymentSelection paymentSelection) {
         this.checkoutService = checkoutService;
+        this.paymentSelection = paymentSelection;
     }
 
     @ModelAttribute("cart")
@@ -45,10 +47,12 @@ public class CheckoutController {
                     RedirectAttributes redirect) {
         try {
             PaymentType paymentType = parsePaymentType(rawPaymentType);
+            paymentSelection.select(paymentType);
             var receipt = checkoutService.checkout(cart, paymentType);
             // Proxy transaction đã commit trước khi xóa giỏ trong phiên.
             cart.clear();
             session.removeAttribute("cartCreated");
+            paymentSelection.reset();
             redirect.addFlashAttribute("receipt", receipt);
         } catch (CartValidationException | CatalogValidationException
                  | InsufficientStockException | InventoryValidationException ex) {

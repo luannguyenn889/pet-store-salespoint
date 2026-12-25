@@ -382,7 +382,7 @@
                                      th:text="${#numbers.formatInteger(product.priceVnd, 1, 'POINT')} + ' ₫'">
                                     50.000 ₫
                                 </div>
-                                <form th:action="@{/cart/add}" method="post" class="form-inline">
+                                <form th:action="@{/cart/add}" method="post" class="form-inline" data-keep-payment>
                                     <input type="hidden" name="productId" th:value="${product.id}">
                                     <input type="hidden" name="quantity" value="1">
                                     <button type="submit"
@@ -404,7 +404,7 @@
                             <h2 class="card-title">Giỏ hàng hiện tại</h2>
                             <span th:if="${cartCreated and #lists.isEmpty(cartItems)}" class="badge badge-success">Đang mở giỏ</span>
                         </div>
-                        <form th:if="${!#lists.isEmpty(cartItems)}" th:action="@{/cart/clear}" method="post" class="form-inline">
+                        <form th:if="${!#lists.isEmpty(cartItems)}" th:action="@{/cart/clear}" method="post" class="form-inline" data-keep-payment>
                             <button type="submit" class="btn btn-ghost btn-sm pos-clear">Làm trống</button>
                         </form>
                     </div>
@@ -447,11 +447,11 @@
                             <div class="flex justify-between items-center" style="width:100%">
                                 <div class="pos-line-actions">
                                     <div class="qty-control" role="group" aria-label="Tăng giảm hoặc nhập số lượng">
-                                        <form th:action="@{/cart/decrease}" method="post" class="form-inline">
+                                        <form th:action="@{/cart/decrease}" method="post" class="form-inline" data-keep-payment>
                                             <input type="hidden" name="itemId" th:value="${item.itemId}">
                                             <button type="submit" title="Giảm 1" aria-label="Giảm số lượng">−</button>
                                         </form>
-                                        <form th:action="@{/cart/update}" method="post" class="form-inline">
+                                        <form th:action="@{/cart/update}" method="post" class="form-inline" data-keep-payment>
                                             <input type="hidden" name="itemId" th:value="${item.itemId}">
                                             <input type="text" name="quantity" th:value="${item.quantity}"
                                                    class="pos-qty-input"
@@ -459,12 +459,12 @@
                                                    title="Nhập số lượng mới rồi nhấn Enter"
                                                    aria-label="Nhập số lượng mới">
                                         </form>
-                                        <form th:action="@{/cart/increase}" method="post" class="form-inline">
+                                        <form th:action="@{/cart/increase}" method="post" class="form-inline" data-keep-payment>
                                             <input type="hidden" name="itemId" th:value="${item.itemId}">
                                             <button type="submit" title="Tăng 1" aria-label="Tăng số lượng">+</button>
                                         </form>
                                     </div>
-                                    <form th:action="@{/cart/remove}" method="post" class="form-inline">
+                                    <form th:action="@{/cart/remove}" method="post" class="form-inline" data-keep-payment>
                                         <input type="hidden" name="itemId" th:value="${item.itemId}">
                                         <button type="submit" class="pos-remove-btn" title="Xóa khỏi giỏ" aria-label="Xóa sản phẩm khỏi giỏ">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -486,7 +486,7 @@
                             <legend>Phương thức thanh toán</legend>
                             <label th:each="method : ${T(org.example.order.PaymentType).values()}">
                                 <input type="radio" name="paymentType" th:value="${method.name()}"
-                                       th:checked="${method.name() == 'CASH'}" required>
+                                       th:checked="${method == selectedPaymentType}" required>
                                 <span th:text="${method.label}">Tiền mặt</span>
                             </label>
                         </fieldset>
@@ -504,6 +504,16 @@
         </main>
     </div>
 </div>
+<script>
+    document.querySelectorAll('form[data-keep-payment]').forEach(form => {
+        form.addEventListener('formdata', event => {
+            const selected = document.querySelector('.pos-payment input[name="paymentType"]:checked');
+            if (selected) {
+                event.formData.set('paymentType', selected.value);
+            }
+        });
+    });
+</script>
 <script th:replace="~{menu :: drawerScript}"></script>
 </body>
 </html>

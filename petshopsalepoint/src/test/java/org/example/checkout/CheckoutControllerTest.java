@@ -46,7 +46,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -88,6 +90,8 @@ class CheckoutControllerTest {
         assertThat(orderCount()).isEqualTo(before + 1);
         assertThat(((Cart) session.getAttribute("cart")).isEmpty()).isTrue();
 
+        mvc.perform(get("/cart").session(session).with(user("staff").roles("STAFF")))
+                .andExpect(model().attribute("selectedPaymentType", PaymentType.CASH));
         assertThat(error(checkout(session, "staff", type.name()))).contains("Giỏ hàng đang trống");
         assertThat(inventoryService.getAvailableCount(product)).isEqualTo(9);
         assertThat(orderCount()).isEqualTo(before + 1);
@@ -99,10 +103,53 @@ class CheckoutControllerTest {
         MockHttpSession session = add(product, 10, "staff");
         long before = orderCount();
 
-        assertThat(error(checkout(session, "staff", "CASH"))).contains("hiện còn 9, yêu cầu 10");
+        assertThat(error(checkout(session, "staff", "BANK_TRANSFER"))).contains("hiện còn 9, yêu cầu 10");
         assertThat(inventoryService.getAvailableCount(product)).isEqualTo(9);
         assertThat(orderCount()).isEqualTo(before);
-        assertThat(((Cart) session.getAttribute("cart")).getQuantity(product)).isEqualTo(Quantity.of(10));
+        Cart cart = (Cart) session.getAttribute("cart");
+        assertThat(cart.getQuantity(product)).isEqualTo(Quantity.of(10));
+        mvc.perform(get("/cart").session(session).with(user("staff").roles("STAFF")))
+                .andExpect(model().attribute("selectedPaymentType", PaymentType.BANK_TRANSFER));
+
+        String itemId = cart.stream().findFirst().orElseThrow().getId();
+        mvc.perform(post("/cart/update").session(session).with(user("staff").roles("STAFF")).with(csrf())
+                        .param("itemId", itemId).param("quantity", "3")
+                        .param("paymentType", "BANK_TRANSFER"))
+                .andExpect(redirectedUrl("/cart"));
+        mvc.perform(get("/cart").session(session).with(user("staff").roles("STAFF")))
+                .andExpect(model().attribute("selectedPaymentType", PaymentType.BANK_TRANSFER));
+        assertThat(receipt(checkout(session, "staff", "BANK_TRANSFER")).paymentLabel())
+                .isEqualTo(PaymentType.BANK_TRANSFER.getLabel());
+        assertThat(inventoryService.getAvailableCount(product)).isEqualTo(6);
+        assertThat(orderCount()).isEqualTo(before + 1);
+    }
+
+    @Test
+    void cartEditsRememberSelectedPaymentAndNewCartResetsIt() throws Exception {
+        PetProduct product = productWithStock(12);
+        MockHttpSession session = add(product, 1, "staff");
+        Cart cart = (Cart) session.getAttribute("cart");
+        String itemId = cart.stream().findFirst().orElseThrow().getId();
+
+        mvc.perform(post("/cart/increase").session(session).with(user("staff").roles("STAFF")).with(csrf())
+                        .param("itemId", itemId).param("paymentType", "CARD"))
+                .andExpect(redirectedUrl("/cart"));
+        mvc.perform(post("/cart/update").session(session).with(user("staff").roles("STAFF")).with(csrf())
+                        .param("itemId", itemId).param("quantity", "3"))
+                .andExpect(redirectedUrl("/cart"));
+        mvc.perform(get("/cart").session(session).with(user("staff").roles("STAFF")))
+                .andExpect(model().attribute("selectedPaymentType", PaymentType.CARD));
+
+        mvc.perform(post("/cart/clear").session(session).with(user("staff").roles("STAFF")).with(csrf()))
+                .andExpect(redirectedUrl("/cart"));
+        mvc.perform(get("/cart").session(session).with(user("staff").roles("STAFF")))
+                .andExpect(model().attribute("selectedPaymentType", PaymentType.CARD));
+
+        mvc.perform(post("/cart/create").session(session).with(user("staff").roles("STAFF")).with(csrf())
+                        .param("paymentType", "CARD"))
+                .andExpect(redirectedUrl("/cart"));
+        mvc.perform(get("/cart").session(session).with(user("staff").roles("STAFF")))
+                .andExpect(model().attribute("selectedPaymentType", PaymentType.CASH));
     }
 
     @Test
