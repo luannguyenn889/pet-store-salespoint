@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -131,6 +132,50 @@ class CatalogManagementTest {
         assertThatThrownBy(() -> catalogService.validateProductForSale(discontinued))
                 .isInstanceOf(CatalogValidationException.class)
                 .hasMessageContaining("ngừng kinh doanh");
+
+        // Mở bán lại (FR-04)
+        mvc.perform(post("/products/" + created.getId() + "/reactivate").with(csrf()).session(manager))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/products"));
+
+        PetProduct reactivated = petCatalog.findById(created.getId()).orElseThrow();
+        assertThat(reactivated.isActive()).isTrue();
+        assertThat(reactivated.getCategories().toList()).doesNotContain(PetProduct.CATEGORY_DISCONTINUED);
+        assertThatCode(() -> catalogService.validateProductForSale(reactivated)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void filterProductsByPetTypeCategoryAndKeywordForEx04() throws Exception {
+        MockHttpSession staff = login("staff", "STAFF");
+
+        // Lọc Mèo + Thức ăn -> chỉ hiển thị thức ăn cho mèo
+        mvc.perform(get("/products")
+                        .param("petType", "CAT")
+                        .param("category", "FOOD")
+                        .session(staff))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("CAT-01")))
+                .andExpect(content().string(containsString("CAT-EXP-01")))
+                .andExpect(content().string(not(containsString("TOY-CAT-01"))))
+                .andExpect(content().string(not(containsString("DOG-01"))));
+
+        // Kết hợp lọc loại thú cưng + nhóm hàng + từ khóa
+        mvc.perform(get("/products")
+                        .param("petType", "CAT")
+                        .param("category", "FOOD")
+                        .param("keyword", "CAT-01")
+                        .session(staff))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("CAT-01")))
+                .andExpect(content().string(not(containsString("CAT-EXP-01"))));
+
+        // Tổ hợp không có sản phẩm phù hợp
+        mvc.perform(get("/products")
+                        .param("petType", "FISH")
+                        .param("category", "TOY")
+                        .session(staff))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Không tìm thấy sản phẩm")));
     }
 
     @Test
@@ -211,5 +256,10 @@ class CatalogManagementTest {
                 .andExpect(status().isForbidden());
         mvc.perform(post("/products/" + cat01.getId() + "/deactivate").with(csrf()).session(staff))
                 .andExpect(status().isForbidden());
+
+        PetProduct discontinued = petCatalog.findBySkuIgnoreCase("ACC-BIRD-01").orElseThrow();
+        mvc.perform(post("/products/" + discontinued.getId() + "/reactivate").with(csrf()).session(staff))
+                .andExpect(status().isForbidden());
+        assertThat(petCatalog.findById(discontinued.getId()).orElseThrow().isActive()).isFalse();
     }
 }
