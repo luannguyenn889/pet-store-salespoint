@@ -12,9 +12,11 @@
 |---|---|---|
 | Giỏ hàng và tính tiền | Hai dòng hàng có tổng 160.000 đồng. Xóa dòng thứ hai còn 100.000 đồng. Số lượng sai bị từ chối. | [Giỏ hai dòng](FR07-FR08/MC-03-hai-dong-160k.png) · [Sau khi xóa](FR07-FR08/MC-04-xoa-dong-con-100k.png) · [9 ca IntelliJ](KIEM-THU-GIT/MC-27-intellij-cart-9-ca.png) |
 | Thanh toán và trừ tồn | Đơn 8B6E78D2 ghi 3 gói CAT-01, tổng 150.000 đồng. Tồn từ 12 xuống 9. | [Hóa đơn](FR09-FR11/MC-17-chi-tiet-hoa-don.png) · [Đối chiếu đơn và tồn](KIEM-THU-GIT/MC-25-mysql-don-dong-hang-va-ton.png) |
-| Từ chối và hoàn tác | Khi còn 9, thử bán 10 bị từ chối, tồn và số đơn giữ nguyên. Ca mô phỏng lỗi sau hoàn tất xác nhận rollback cả đơn và tồn, giỏ vẫn giữ 3 gói. | [Thông báo vượt tồn](FR09-FR11/MC-19-tu-choi-ban-vuot-ton.png) · [10 ca IntelliJ](KIEM-THU-GIT/MC-26-intellij-checkout-10-ca.png) |
+| Từ chối và hoàn tác | Khi còn 9, thử bán 10 bị từ chối, tồn và số đơn giữ nguyên. Ca mô phỏng lỗi sau hoàn tất xác nhận rollback cả đơn và tồn, giỏ vẫn giữ 3 gói. | [Thông báo vượt tồn](FR09-FR11/MC-19-tu-choi-ban-vuot-ton.png) · [11 ca Checkout trên IntelliJ](KIEM-THU-GIT/MC-26-intellij-checkout-11-ca.png) |
 
-Kiểm thử Maven trên bản tích hợp đạt **45/45** sau merge cart và **55/55** sau merge checkout. Mỗi lượt gồm 15 ca trên MySQL 8.0.45 riêng. Ảnh giao diện và phpMyAdmin dùng cơ sở dữ liệu demo XAMPP mô tả ở trên. [Bản tích hợp cuối](https://github.com/luannguyenn889/pet-store-salespoint/commit/25cad0208a814ce02a00071239ceedeff03852f2)
+Kiểm thử Maven trên bản tích hợp đạt **45/45** sau merge cart và **55/55** sau merge checkout. Mỗi lượt gồm 15 ca trên MySQL 8.0.45 riêng. Ảnh giao diện và phpMyAdmin dùng cơ sở dữ liệu demo XAMPP mô tả ở trên. [Bản tích hợp ngày 23/12/2026](https://github.com/luannguyenn889/pet-store-salespoint/commit/25cad0208a814ce02a00071239ceedeff03852f2)
+
+Lượt Maven tích hợp ngày 27/12/2026 đạt **61/61 lượt** (44 H2 và 17 MySQL 8.0.45), gồm **20/20 ca của TV2** (9 giỏ hàng và 11 checkout, đều trên H2). Ảnh MC-26 ghi nhận 11/11 ca checkout trên IntelliJ ngày 27/12/2026. [Bảng kết quả và ca mới](../PHU_LUC_C_KIEM_THU.md#kiểm-thử-tự-động)
 
 ## FR-07 và FR-08 · Giỏ hàng và tính tiền trên máy chủ
 
@@ -46,9 +48,9 @@ Kiểm thử Maven trên bản tích hợp đạt **45/45** sau merge cart và *
 |---|---|---|
 | MC-24 | phpMyAdmin đối chiếu CAT-01 đã nhập 12, bán 3, còn 9 và có một đơn hoàn tất. | [Ảnh truy vấn và kết quả](KIEM-THU-GIT/MC-24-doi-chieu-ton-va-so-don.png) |
 | MC-25 | phpMyAdmin hiển thị đơn COMPLETED, dòng hàng 3 gói, thành tiền 150.000 đồng và tồn 9. | [Ảnh truy vấn và kết quả](KIEM-THU-GIT/MC-25-mysql-don-dong-hang-va-ton.png) |
-| MC-26 | CheckoutControllerTest đạt 10/10 trong IntelliJ, gồm thanh toán, thiếu tồn, rollback và bán đồng thời. | [Ảnh IntelliJ](KIEM-THU-GIT/MC-26-intellij-checkout-10-ca.png) |
+| MC-26 | CheckoutControllerTest đạt 11/11 trên IntelliJ, gồm ca giữ phương thức thanh toán, bán vượt tồn, hoàn tác và bán đồng thời. | [Ảnh IntelliJ](KIEM-THU-GIT/MC-26-intellij-checkout-11-ca.png) |
 | MC-27 | CartControllerTest đạt 9/9 trong IntelliJ, gồm sửa giỏ, tính tổng, lọc và phân quyền. | [Ảnh IntelliJ](KIEM-THU-GIT/MC-27-intellij-cart-9-ca.png) |
 | MC-30–32 | Ảnh trực tiếp trên GitHub ghi lại lịch sử trước khi tách chỉnh sửa bố cục giỏ khỏi commit giao diện thanh toán. | [Commit checkout](KIEM-THU-GIT/MC-30-commit-checkout-tren-github.png) · [Lịch sử feature/cart](KIEM-THU-GIT/MC-31-lich-su-feature-cart-tren-github.png) · [Commit giao diện](KIEM-THU-GIT/MC-32-commit-giao-dien-tren-github.png) |
 | MC-33 | Schema petshop_salespoint ở địa chỉ localhost được chỉ định. Trước khi nhập thêm 10 và bán, CAT-01 tồn 2 và chưa có đơn. | [Ảnh phpMyAdmin](KIEM-THU-GIT/MC-33-phpmyadmin-petshop-salespoint.png) |
 
-Hai ảnh IntelliJ do TV2 chụp ghi lại 19 ca của giỏ hàng và checkout, chạy bằng JDK 22. [Mã kiểm thử checkout](https://github.com/luannguyenn889/pet-store-salespoint/blob/feature/checkout/petshopsalepoint/src/test/java/org/example/checkout/CheckoutControllerTest.java)
+Hai ảnh IntelliJ ghi lại 9 ca giỏ hàng và 11 ca checkout, chạy bằng JDK 22. [Mã kiểm thử checkout](https://github.com/luannguyenn889/pet-store-salespoint/blob/feature/checkout/petshopsalepoint/src/test/java/org/example/checkout/CheckoutControllerTest.java)

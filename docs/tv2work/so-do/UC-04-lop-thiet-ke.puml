@@ -1,114 +1,82 @@
 @startuml
 !pragma layout smetana
-title UC-04 · Lớp thiết kế và thành phần tái sử dụng
+title Lớp giỏ hàng và thanh toán
+hide empty members
+skinparam dpi 150
 skinparam classAttributeIconSize 0
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam classBackgroundColor #F3FAF9
-skinparam classBorderColor #38786F
-hide circle
 
-package "TV2 · Giỏ và checkout" #EAF5F3 {
-    class CartController {
-      viewCart(...)
-      addItem(...), updateQuantity(...)
-      removeItem(...), clearCart(...)
-    }
-    class CartService {
-      searchProducts(keyword, petType)
-      addItem(...), updateItemQuantity(...)
-      toViewItems(cart)
-      calculateTotalVnd(cart)
-    }
-    class CartSessionFilter
-    class CheckoutController {
-      checkout(cart, session, paymentType, redirect)
-    }
-    class CheckoutService {
-      checkout(cart, paymentType) : Receipt
-    }
-    class "CheckoutService.Receipt" as Receipt {
-      orderId
-      totalVnd
-      paymentLabel
-    }
-    interface PaymentStrategy {
-      toPaymentMethod() : PaymentMethod
-    }
+class CartController {
+    ~viewCart(...)
+    ~createCart(...)
+    ~addItem(...)
+    ~updateQuantity(...)
+    ~removeItem(...)
+    ~clearCart(...)
 }
-package "TV1 · Danh mục và tồn" #FDF4E4 {
-    class CatalogService
-    class InventoryService {
-      getAvailableCount(product)
-      lockProductForStockUpdate(id)
-      validateStockForCart(cart)
-      restock(...)
-    }
-    interface PetProductCatalog {
-      findForStockUpdate(id)
-    }
-    class PetProduct
+class CheckoutController {
+    ~checkout(...)
 }
-package "TV3 · Tài khoản và đơn" #EFF1FB {
-    class CurrentUserService
-    class OrderService {
-      createAndCompleteOrder(cart, paymentType) : OrderIdentifier
-    }
-    enum PaymentType {
-      CASH
-      BANK_TRANSFER
-      CARD
-    }
-    class "PaymentType.SimulatedPaymentMethod" as Simulated
+class CartService {
+    +addItem(...) : CartItem
+    +updateItemQuantity(...) : CartItem
+    +calculateTotalVnd(cart) : long
 }
-package "Salespoint Framework" #F5F6F7 {
-    interface "Catalog<Product>" as Catalog
-    class Product
-    class Cart {
-      addOrUpdateItem(...)
-      getPrice()
-    }
-    class CartItem
-    interface "OrderManagement<Order>" as OrderManagement {
-      save(order)
-      payOrder(order)
-      completeOrder(order)
-    }
-    class Order
-    class OrderLine
-    abstract class PaymentMethod
-    class Cash
-    class "InventoryOrderEventListener" as Listener
-    interface UniqueInventory
+class CheckoutService {
+    +checkout(cart, paymentType) : Receipt
 }
-CartSessionFilter ..> CartController
-CartSessionFilter ..> CheckoutController
-CartController --> CartService
-CartController --> InventoryService : danh sách tồn
-CartService --> CatalogService : tìm sản phẩm
-CartService --> Catalog
-CartService --> InventoryService : kiểm tra khi thêm
+class CatalogService {
+    +searchProducts(...)
+}
+class InventoryService {
+    +lockProductForStockUpdate(id)
+    +validateStockForCart(cart)
+}
+class OrderService {
+    +createAndCompleteOrder(cart, paymentType)
+}
+class CartPaymentSelection <<SessionScope>> {
+    +getSelected() : PaymentType
+    +remember(code)
+    +select(type)
+    +reset()
+}
+interface PaymentStrategy {
+    +toPaymentMethod()
+}
+enum PaymentType {
+    CASH
+    BANK_TRANSFER
+    CARD
+}
+class Cart <<Salespoint>> {
+    +getPrice()
+}
+class CartItem <<Salespoint>>
+interface OrderManagement <<Salespoint>> {
+    +save(order)
+    +payOrder(order)
+    +completeOrder(order)
+}
+
+CartController -down-> CartService
+CartController --> CartPaymentSelection
+CheckoutController --> CartPaymentSelection
+CartPaymentSelection ..> PaymentType
+CheckoutController -down-> CheckoutService
+CartService --> CatalogService
+CartService --> InventoryService
 CartService ..> Cart
-CheckoutController --> CheckoutService
-CheckoutController ..> PaymentType : đọc mã
-CheckoutService --> InventoryService : khóa và kiểm tra
-CheckoutService --> OrderService : chốt đơn
-CheckoutService ..> Cart : dựng giỏ kiểm tra
-CheckoutService ..> Receipt : kết quả
-InventoryService --> PetProductCatalog
-InventoryService --> UniqueInventory : đọc tồn
-PetProduct --|> Product
-OrderService --> CurrentUserService
+CheckoutService --> InventoryService
+CheckoutService --> OrderService
+OrderService ..> PaymentType
 OrderService --> OrderManagement
-OrderService ..> PaymentType : tạo PaymentMethod
-OrderService ..> Order : lập đơn
 PaymentType ..|> PaymentStrategy
-PaymentType ..> Cash : CASH
-PaymentType ..> Simulated : chuyển khoản, thẻ
-Cash --|> PaymentMethod
-Simulated --|> PaymentMethod
-OrderManagement ..> Listener : sự kiện OrderCompleted
-Listener ..> UniqueInventory : giảm tồn
 Cart "1" *-- "0..*" CartItem
-Order "1" *-- "1..*" OrderLine : khi hoàn tất
+
+CatalogService -[hidden]down- Cart
+note bottom of OrderManagement #F1F1F1
+    OrderCompleted
+    Salespoint trừ tồn theo dòng đơn
+    trong cùng giao dịch.
+end note
 @enduml

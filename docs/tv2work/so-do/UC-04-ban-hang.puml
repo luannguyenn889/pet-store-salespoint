@@ -1,107 +1,84 @@
 @startuml
-title UC-04 · Từ lập giỏ đến xác nhận bán hàng
-skinparam shadowing false
-skinparam sequenceMessageAlign center
-skinparam sequenceParticipantBackgroundColor #F1FAF7
-skinparam sequenceParticipantBorderColor #38786F
-skinparam sequenceGroupBackgroundColor #F2F6FB
-skinparam sequenceArrowColor #354C5E
+title UC-04 · Bán hàng tại quầy
 hide footbox
 
 actor "Nhân viên" as Staff
-boundary "cart.html" as View
-control "CartController" as CartController
-control "CartService" as CartService
-control "CheckoutController" as CheckoutController
-control "CheckoutService" as Checkout
-control "InventoryService" as Stock
-participant "PetProductCatalog" as Products
-control "OrderService" as Orders
-participant "OrderManagement\n(Salespoint)" as Framework
-participant "Listener kho\n(Salespoint)" as InventoryListener
-database "MySQL" as DB
+boundary "Bán hàng\nvà giỏ" as POS
+control "Checkout\nService" as Checkout
+control "Inventory\nService" as Inventory
+control "Order\nService" as Orders
+participant "Salespoint" as Salespoint
 
-group Lập giỏ trong phiên
-    Staff -> View : Mở bán hàng, tìm SKU hoặc lọc loại thú cưng
-    View -> CartController : GET /cart (keyword, petType)
-    CartController -> CartService : searchProducts(...)
-    CartController -> Stock : getStockByProductId()
-    CartController --> View : Hiện danh mục, trạng thái và giỏ
-    loop Tạo giỏ, thêm hàng hoặc chỉnh giỏ
-        Staff -> View : Chọn thao tác và số lượng
-        View -> CartController : POST /cart/create, /add, /update...
-        CartController -> CartService : Cập nhật đối tượng Cart trong phiên
-        alt Dữ liệu hợp lệ
-            CartService --> CartController : Giỏ sau cập nhật
-        else Số lượng sai hoặc hàng không được thêm
-            CartService --> CartController : Báo lý do, giữ dữ liệu giỏ
-        end
-        CartController --> View : Chuyển về GET /cart
-        View -> CartController : GET /cart
-        CartController -> CartService : toViewItems(), calculateTotalVnd()
-        CartController --> View : Hiện dòng giỏ và tổng từ máy chủ
-    end
-end
+Staff -> POS : Lập hoặc sửa giỏ
+POS --> Staff : Hiển thị dòng hàng và tổng tiền
 
-Staff -> View : Chọn phương thức và xác nhận
-View -> CheckoutController : POST /checkout (paymentType)
-alt Mã phương thức thiếu hoặc sai
-    CheckoutController --> View : Chuyển về /cart, báo lỗi và giữ giỏ
-else Mã phương thức hợp lệ
-    CheckoutController -> Checkout : checkout(cart từ phiên, paymentType)
-    activate Checkout
-    group Transaction của Spring · READ_COMMITTED
+note right of POS
+  Sửa giỏ: giữ phương thức đã chọn.
+  Tạo giỏ mới: mặc định Tiền mặt.
+end note
+
+Staff -> POS : Chọn phương thức\nvà xác nhận thanh toán
+POS -> POS : Kiểm tra mã phương thức
+
+alt Chưa chọn phương thức
+    POS --> Staff : “Vui lòng chọn phương thức thanh toán.”\nGiữ giỏ
+else Mã phương thức không hợp lệ
+    POS --> Staff : “Phương thức thanh toán không hợp lệ.”\nGiữ giỏ
+else Phương thức hợp lệ
+    POS -> POS : Lưu phương thức đã chọn vào phiên
+    POS -> Checkout : checkout(giỏ, phương thức)
+
+    group Giao dịch bán hàng
         Checkout -> Checkout : Kiểm tra giỏ có hàng
-        alt Giỏ rỗng
-            Checkout -> Checkout : Từ chối trước khi kiểm tra tồn
-        else Có ít nhất một dòng
-            loop Từng sản phẩm theo thứ tự ID, khi dữ liệu còn hợp lệ
-                Checkout -> Stock : lockProductForStockUpdate(id)
-                Stock -> Products : findForStockUpdate(id)
-                Products -> DB : Đọc và khóa ghi dòng sản phẩm
-                DB --> Products : Sản phẩm hiện tại
-                Products --> Stock : Sản phẩm đã đọc lại
-                Stock --> Checkout : Sản phẩm hiện tại
-                Checkout -> Checkout : Kiểm tra số lượng, dựng giỏ theo giá hiện tại
-            end
-            alt Sản phẩm không tồn tại hoặc số lượng sai
-                Checkout -> DB : Rollback, giải phóng khóa
-            else Sản phẩm và số lượng đã đọc hợp lệ
-                Checkout -> Stock : validateStockForCart(currentCart)
-                Stock -> DB : Đọc tồn từng dòng
-                alt Hàng ngừng bán, hết hạn hoặc thiếu tồn
-                    Stock --> Checkout : Ngoại lệ nghiệp vụ
-                    Checkout -> DB : Rollback, chưa ghi đơn
-                else Đủ điều kiện bán
-                    Checkout -> Checkout : Tính lại tổng VND
-                    Checkout -> Orders : createAndCompleteOrder(currentCart, paymentType)
-                    Orders -> Orders : Lấy tài khoản hiện tại, tạo Order và OrderLine
-                    Orders -> Orders : Thêm dòng phụ phí 0 VND nếu cần
-                    Orders -> Framework : save(order), payOrder(order)
-                    opt Lưu và ghi nhận thanh toán thành công
-                        Orders -> Framework : completeOrder(order)
-                        Framework -> InventoryListener : Phát OrderCompleted
-                        InventoryListener -> DB : Giảm tồn theo các dòng đơn
-                    end
-                    alt Lỗi lưu, thanh toán hoặc hoàn tất
-                        Orders --> Checkout : Ngoại lệ; payOrder trả false cũng được xử lý như lỗi
-                        Checkout -> DB : Rollback đơn và thay đổi tồn
-                    else Hoàn tất thành công
-                        Orders --> Checkout : Mã đơn
-                        Checkout -> DB : Commit đơn và tồn qua Spring
-                    end
+
+        opt Giỏ có hàng
+            Checkout -> Inventory : Khóa sản phẩm và đọc lại giá
+            Inventory --> Checkout : Dữ liệu sản phẩm hiện hành
+            Checkout -> Checkout : Kiểm tra số lượng,\ndựng lại giỏ theo giá hiện hành
+            Checkout -> Inventory : Kiểm tra trạng thái bán,\nhạn dùng và số tồn
+            Inventory --> Checkout : Kết quả kiểm tra hoặc lỗi nghiệp vụ
+        end
+
+        alt Giỏ không hợp lệ hoặc thiếu tồn
+            Checkout -> Checkout : Từ chối trước khi tạo đơn
+        else Đủ điều kiện bán
+            Checkout -> Checkout : Tính lại tổng tiền
+            Checkout -> Orders : createAndCompleteOrder(...)
+            Orders -> Salespoint : save(order)
+
+            opt Lưu đơn thành công
+                Orders -> Salespoint : payOrder(order)
+
+                opt Ghi nhận thanh toán thành công
+                    Orders -> Salespoint : completeOrder(order)
+                    Salespoint -> Salespoint : Xử lý OrderCompleted\nvà trừ tồn đúng một lần
                 end
             end
+
+            alt Lỗi khi lưu, thanh toán hoặc hoàn tất
+                Orders --> Checkout : Truyền lỗi
+                note right of Checkout
+                  Spring hoàn tác các thay đổi
+                  của đơn và tồn kho.
+                end note
+            else Xử lý đơn thành công
+                Orders --> Checkout : Trả mã đơn
+                note right of Checkout
+                  Spring commit đơn và tồn kho
+                  trước khi trả kết quả cho giao diện.
+                end note
+            end
         end
     end
+
     alt Giao dịch đã commit
-        Checkout --> CheckoutController : Receipt
-        CheckoutController -> CheckoutController : Xóa dòng giỏ và cờ đã mở giỏ
-        CheckoutController --> View : Về /cart, hiện thẻ hóa đơn
-    else Giao dịch bị từ chối hoặc hoàn tác
-        Checkout --> CheckoutController : Ngoại lệ để hiện lỗi tương ứng
-        CheckoutController --> View : Về /cart, giữ giỏ và báo lỗi
+        Checkout --> POS : Trả mã đơn, tổng tiền và phương thức
+        POS -> POS : Dọn giỏ, đặt lại Tiền mặt
+        POS --> Staff : Hiển thị thẻ hóa đơn
+    else Bị từ chối hoặc giao dịch lỗi
+        Checkout --> POS : Trả lỗi
+        POS --> Staff : Báo lỗi, giữ giỏ và phương thức\nđã chọn để thử lại
     end
-    deactivate Checkout
 end
+
 @enduml
