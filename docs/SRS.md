@@ -119,7 +119,7 @@ Hệ thống phải hỗ trợ đầy đủ:
 | Mã | Tên chức năng | Mô tả chi tiết |
 | :--- | :--- | :--- |
 | **EX-04** *(Ưu tiên theo đề tài 11)* | Lọc sản phẩm theo loại thú cưng & thuộc tính | Lọc danh mục theo **Loại thú cưng** (`Chó`, `Mèo`, `Chim`, `Cá`, `Thú nhỏ`, `Dùng chung`) và **Nhóm sản phẩm** (`Thức ăn`, `Đồ chơi`, `Phụ kiện`), kết hợp tìm kiếm theo từ khóa. |
-| **EX-01** *(Tùy chọn)* | Lọc theo khoảng tồn kho | Lọc sản phẩm theo mức tồn kho (hết hàng `= 0`, sắp hết `1–5`, còn nhiều `> 5`) để hỗ trợ quản lý nhập hàng kịp thời. |
+| **EX-07** | In hoặc xuất hóa đơn đơn giản | TV3 phụ trách. Từ chi tiết đơn đã hoàn tất, người dùng mở hộp thoại in của trình duyệt để in hoặc lưu PDF. |
 
 ---
 
@@ -139,6 +139,7 @@ Hệ thống phải hỗ trợ đầy đủ:
 | **BR-10** | Nhân viên chỉ xem được đơn hàng do chính mình tạo; Quản lý xem tất cả. | `OrderManagement.findBy(UserAccount)`. | Kiểm tra vai trò trong `OrderController`/`OrderService` để lọc dữ liệu trả về. | `T-10` |
 | **BR-11** | Giá bán phải lớn hơn 0, trọng lượng (nếu có) > 0, và mã SKU không được trùng. | `Catalog` lưu trữ sản phẩm. | Ràng buộc `UNIQUE` trên cột `sku` + validate ở `CatalogService`. | `T-11` |
 | **BR-12** | Mỗi lần nhập hàng phải lưu vết lịch sử (sản phẩm, số lượng, người nhập, thời gian, ghi chú). | `UniqueInventory` chỉ lưu số tồn hiện tại. | Tạo entity `StockReceipt` + `StockReceiptRepository` lưu lịch sử nhập kho. | `T-09` |
+| **BR-13** | Chỉ in đơn đã hoàn tất trong phạm vi BR-10. In lại hoặc hủy in không thay đổi đơn và tồn kho. | Dùng tên và giá lúc bán theo BR-08. | `OrderService.getVisibleOrder` kiểm tra quyền trước khi hiển thị. Trình duyệt in từ dữ liệu đã hiển thị. | [TC-EX07](tv3work/EX07.md) |
 
 ---
 
@@ -187,7 +188,7 @@ rectangle "Hệ thống Quản lý Bán hàng Đồ dùng Thú cưng" {
     usecase "Kiểm tra tồn kho &\nhạn sử dụng" as UC_CheckStock
     usecase "Tính tiền tự động" as UC_Calc
     usecase "EX-04: Lọc sản phẩm\ntheo loại thú cưng" as EX04
-    usecase "EX-01: Lọc theo khoảng\ntồn kho" as EX01
+    usecase "EX-07: In hóa đơn" as EX07
 }
 
 Staff -- UC01
@@ -204,7 +205,7 @@ UC04 ..> UC_Calc : <<include>>
 
 UC04 <.. EX04 : <<extend>>
 UC02 <.. EX04 : <<extend>>
-UC03 <.. EX01 : <<extend>>
+UC05 <.. EX07 : <<extend>>
 @enduml
 ```
 
@@ -250,6 +251,12 @@ UC03 <.. EX01 : <<extend>>
 | **Hậu điều kiện** | Danh mục sản phẩm được cập nhật chính xác; sản phẩm ngừng kinh doanh vẫn giữ nguyên dữ liệu để phục vụ tra cứu đơn hàng cũ. |
 
 ---
+
+### 7.4 EX-07 — In hóa đơn (mở rộng UC-05)
+
+Quản lý mở được mọi đơn đã hoàn tất. Nhân viên chỉ mở được đơn mình bán. Khi chọn **In hóa đơn / Lưu PDF**, người dùng chọn máy in hoặc đích lưu PDF trong trình duyệt. Bản in gồm tên cửa hàng, mã đơn, thời gian, nhân viên, hình thức thanh toán, tên hàng, đơn giá lúc bán, số lượng, thành tiền và tổng cộng.
+
+Người dùng có thể hủy hoặc in lại. Đơn không tồn tại hoặc chưa hoàn tất trả về 404. Nhân viên truy cập đơn đã hoàn tất của người khác nhận 403. Xem [sơ đồ tuần tự và minh chứng](tv3work/EX07.md).
 
 ## 8. Tiêu chí nghiệm thu
 1. Chạy được ổn định trên Java 21 + MySQL theo đúng hướng dẫn trong `README.md`.

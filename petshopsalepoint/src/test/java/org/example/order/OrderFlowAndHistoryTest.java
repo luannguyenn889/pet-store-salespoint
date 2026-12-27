@@ -98,6 +98,25 @@ class OrderFlowAndHistoryTest {
     }
 
     @Test
+    @WithMockUser(username = "staff", roles = "STAFF")
+    void reopeningInvoicePreservesStockAndOriginalTotal() throws Exception {
+        Cart cart = new Cart();
+        cart.addOrUpdateItem(dogToy, Quantity.of(2));
+        var id = orderService.createAndCompleteOrder(cart, PaymentType.CASH);
+        var remaining = inventory.findByProduct(dogToy).orElseThrow().getQuantity();
+
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(get("/orders/" + id))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Hóa đơn bán hàng")))
+                    .andExpect(content().string(containsString("window.print()")))
+                    .andExpect(content().string(containsString("60.000 ₫")));
+        }
+        assertThat(inventory.findByProduct(dogToy).orElseThrow().getQuantity()).isEqualTo(remaining);
+        assertThat(orderManagement.get(id).orElseThrow().getTotal()).isEqualTo(Money.of(60_000, "VND"));
+    }
+
+    @Test
     @WithMockUser(username = "manager", roles = "MANAGER")
     void managerCannotCreateOrder() {
         assertThatThrownBy(() -> orderService.createAndCompleteOrder(
@@ -142,6 +161,7 @@ class OrderFlowAndHistoryTest {
 
         mvc.perform(get("/orders/" + staff2OrderId).with(user("manager").roles("MANAGER")))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("window.print()")))
                 .andExpect(content().string(containsString("Bóng Cao Su Gai")));
 
         // Nhân viên chỉ thấy đơn của mình và bị trả về HTTP 403 khi mở trực tiếp đơn của nhân viên khác.
@@ -151,7 +171,8 @@ class OrderFlowAndHistoryTest {
                 .andExpect(content().string(not(containsString(staff2OrderId))));
 
         mvc.perform(get("/orders/" + staff2OrderId).with(user("staff").roles("STAFF")))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(not(containsString("window.print()"))));
     }
 
     @Test
