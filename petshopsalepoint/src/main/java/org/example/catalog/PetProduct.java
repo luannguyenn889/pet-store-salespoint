@@ -128,6 +128,14 @@ public class PetProduct extends Product {
     }
 
     /**
+     * FR-04: Mở bán lại sản phẩm đã ngừng kinh doanh.
+     */
+    public void reactivate() {
+        this.active = true;
+        removeCategory(CATEGORY_DISCONTINUED);
+    }
+
+    /**
      * Cập nhật thông tin sản phẩm và đồng bộ lại nhãn danh mục Salespoint.
      */
     public void updateDetails(

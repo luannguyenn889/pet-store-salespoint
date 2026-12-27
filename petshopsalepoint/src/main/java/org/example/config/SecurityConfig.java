@@ -26,7 +26,7 @@ public class SecurityConfig {
                             .hasRole("MANAGER")
                         .requestMatchers(HttpMethod.GET, "/", "/products", "/products/*", "/inventory", "/orders", "/orders/*")
                             .hasAnyRole("MANAGER", "STAFF")
-                        .requestMatchers(HttpMethod.POST, "/products", "/products/*/edit", "/products/*/deactivate")
+                        .requestMatchers(HttpMethod.POST, "/products", "/products/*/edit", "/products/*/deactivate", "/products/*/reactivate")
                             .hasRole("MANAGER")
                         .requestMatchers("/cart", "/cart/**", "/checkout").hasRole("STAFF")
                         .anyRequest().denyAll())

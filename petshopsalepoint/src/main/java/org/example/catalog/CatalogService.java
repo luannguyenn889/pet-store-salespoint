@@ -174,6 +174,17 @@ public class CatalogService {
         return catalog.save(product);
     }
 
+    /**
+     * FR-04: Mở bán lại sản phẩm đã ngừng kinh doanh.
+     */
+    @PreAuthorize("hasRole('MANAGER')")
+    @Transactional
+    public PetProduct reactivateProduct(String rawId) {
+        PetProduct product = getById(rawId);
+        product.reactivate();
+        return catalog.save(product);
+    }
+
     private void validateForm(ProductForm form, ProductIdentifier editingId) {
         if (form == null) {
             throw new CatalogValidationException("Dữ liệu sản phẩm không hợp lệ.");

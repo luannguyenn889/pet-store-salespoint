@@ -130,6 +130,15 @@ public class CatalogController {
         return "redirect:/products";
     }
 
+    @PostMapping("/{id}/reactivate")
+    @PreAuthorize("hasRole('MANAGER')")
+    public String reactivateProduct(@PathVariable("id") String id, RedirectAttributes redirectAttributes) {
+        PetProduct product = catalogService.reactivateProduct(id);
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã mở bán lại sản phẩm " + product.getSku() + ".");
+        return "redirect:/products";
+    }
+
     private void populateFormOptions(Model model, boolean editMode, String productId) {
         model.addAttribute("editMode", editMode);
         model.addAttribute("productId", productId);
