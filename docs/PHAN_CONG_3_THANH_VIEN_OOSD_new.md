@@ -59,9 +59,11 @@ Cột **Phụ trách** ghi người viết code, làm giao diện và kiểm th�
 |---|---|---|---|
 | FR-12 | Tra cứu lịch sử đơn hàng | TV3 | Quản lý xem mọi đơn. Nhân viên chỉ xem đơn mình bán. Dùng cùng một mã đơn để thử cả danh sách và trang chi tiết với ba tài khoản. |
 
-### 2.6. Chức năng mở rộng dự kiến
+### 2.6. Chức năng mở rộng
 
-**TV1 phụ trách EX-04** nếu nhóm chọn làm thêm sau khi hoàn thành luồng bán hàng bắt buộc. Cho phép lọc theo loại thú cưng và nhóm sản phẩm. Ví dụ, chọn “Mèo” và “Thức ăn” thì kết quả chỉ gồm thức ăn cho mèo. Lưu ảnh khi có kết quả và khi không có sản phẩm phù hợp.
+**TV1 phụ trách EX-04**. Lọc sản phẩm theo loại thú cưng và nhóm sản phẩm. Ví dụ, chọn “Mèo” và “Thức ăn” thì kết quả chỉ gồm thức ăn cho mèo. Lưu ảnh khi có kết quả và khi không có sản phẩm phù hợp.
+
+**TV3 phụ trách EX-07**. In hóa đơn từ chi tiết đơn hàng, kiểm tra phân quyền, đối chiếu giá lúc bán và lưu PDF minh chứng. Xem [checklist TV3](tv3work/EX07.md).
 
 ## 3. Bảng phân công tổng hợp
 
@@ -202,5 +204,5 @@ Chạy thử phần đổi giá và ngừng bán **sau** lượt demo chính. Tr
 
 ### Lưu ý khi đối chiếu với đề bài
 
-- Đề bài dùng EX-01 cho lọc lịch sử đơn theo thời gian, còn SRS đang dùng mã này cho lọc tồn kho. TV1 cần thống nhất lại. Sau khi bán hàng chạy ổn, nhóm có thể làm thêm bộ lọc theo loại thú cưng và nhóm sản phẩm (EX-04). Đề cho chọn tối đa hai phần mở rộng, mỗi phần cần có quy tắc và kiểm thử.
+- Hai phần mở rộng đã chọn là EX-04 và EX-07. Mỗi phần cần có quy tắc nghiệp vụ và minh chứng kiểm thử.
 - Dùng [bảng minh chứng theo phiếu đánh giá](MINH_CHUNG_OOSD.md) khi rà điểm lần cuối. Báo cáo, sản phẩm và demo chiếm 70 điểm chung. Mỗi người còn 30 điểm bảo vệ riêng nên cần hiểu cả luồng bán hàng và giải thích được phần mình viết.

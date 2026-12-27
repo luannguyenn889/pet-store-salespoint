@@ -33,7 +33,7 @@ rectangle "Hệ thống Quản lý Bán hàng Đồ dùng Thú cưng" {
     usecase "Kiểm tra tồn kho &\nhạn sử dụng" as UC_CheckStock
     usecase "Tính tiền tự động" as UC_Calc
     usecase "EX-04: Lọc sản phẩm\ntheo loại thú cưng" as EX04
-    usecase "EX-01: Lọc theo khoảng\ntồn kho" as EX01
+    usecase "EX-07: In hóa đơn" as EX07
 }
 
 Staff -- UC01
@@ -50,7 +50,7 @@ UC04 ..> UC_Calc : <<include>>
 
 UC04 <.. EX04 : <<extend>>
 UC02 <.. EX04 : <<extend>>
-UC03 <.. EX01 : <<extend>>
+UC05 <.. EX07 : <<extend>>
 @enduml
 ```
 

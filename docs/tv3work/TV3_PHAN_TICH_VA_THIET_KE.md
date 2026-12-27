@@ -4,6 +4,8 @@
 
 **Đề tài 11 · Quản lý cửa hàng đồ dùng thú cưng**
 
+Phần mở rộng của TV3 được trình bày trong [EX-07 — In hóa đơn, sơ đồ tuần tự và kết quả kiểm thử](EX07.md).
+
 Hệ thống xác định người đang đăng nhập, kiểm tra quyền thao tác và lưu thông tin từng đơn hàng. Ví dụ, khi nhân viên A bán 3 gói thức ăn mèo, hệ thống phải lưu đúng người bán, giá và số lượng. Sau đó A và quản lý xem được đơn, còn nhân viên B không xem được dù biết mã đơn.
 
 | Giai đoạn | Kết quả trong tài liệu | Đưa vào báo cáo |
