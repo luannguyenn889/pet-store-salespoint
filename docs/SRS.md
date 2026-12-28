@@ -3,20 +3,20 @@
 
 | Thông tin | Chi tiết |
 | :--- | :--- |
-| **Học phần** | Phát triển phần mềm hướng đối tượng (OOSE) |
+| **Học phần** | Phát triển phần mềm hướng đối tượng (OOSD) |
 | **Đề tài** | Số 11 — Quản lý cửa hàng đồ dùng thú cưng |
-| **Nhóm thực hiện** | `[Mã nhóm / Tên nhóm]` |
-| **Giảng viên hướng dẫn** | `[Họ tên giảng viên]` |
-| **Repository Git** | `[Đường dẫn Git repository]` |
+| **Nhóm thực hiện** | Nhóm 11 |
+| **Giảng viên hướng dẫn** | ThS. Phạm Văn Việt |
+| **Repository Git** | https://github.com/luannguyenn889/pet-store-salespoint |
 | **Công nghệ cốt lõi** | Java 21, Spring Boot 3.3.4, Salespoint Framework 10.0.0, Spring Data JPA (Hibernate), MySQL (JDBC), Thymeleaf |
 | **Phiên bản tài liệu** | 1.1 (Đồng bộ Q01 & Khung báo cáo) |
 
-### Phân công thành viên (Dự kiến)
+### Phân công thành viên
 | STT | Họ và tên sinh viên | Mã SV | Vai trò / Nhiệm vụ chính |
 | :---: | :--- | :--- | :--- |
-| 1 | `[Họ tên A]` | `[MSSV]` | Phân tích, UML, quản lý danh mục sản phẩm |
-| 2 | `[Họ tên B]` | `[MSSV]` | Tồn kho, giỏ hàng, đơn hàng, xử lý bán hàng |
-| 3 | `[Họ tên C]` | `[MSSV]` | Tài khoản, phân quyền, giao diện Thymeleaf, tra cứu, kiểm thử |
+| 1 | Trần Minh Vương | 4651050329 | TV1: Danh mục sản phẩm, tồn kho và nhập hàng (FR-03–FR-06, bộ lọc EX-04), kiểm thử và tổng hợp UML |
+| 2 | Trương Thị Thùy Trang | 4651050283 | TV2: Giỏ hàng, tính tiền, xác nhận bán và cập nhật tồn kho (FR-07, FR-08, FR-09, FR-11), kiểm thử giao dịch |
+| 3 | Nguyễn Hồ Thế Luân | 4651050387 | TV3: Tài khoản, phân quyền, lưu đơn và tra cứu lịch sử đơn (FR-01, FR-02, FR-10, FR-12), giao diện chung và kiểm thử H2/MySQL |
 
 ### Danh mục từ viết tắt
 | Từ viết tắt | Nghĩa đầy đủ |
