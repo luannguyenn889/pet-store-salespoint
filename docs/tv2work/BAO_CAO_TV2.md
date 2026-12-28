@@ -181,11 +181,11 @@ Dự án dùng Java 21, Spring Boot 3.3.4 và Salespoint 10.0.0. Bản tích h�
 
 ## 3. Đối chiếu kiểm thử · Mục 6.4
 
-| Phạm vi | Kiểm tra đối chiếu | Minh chứng |
-|---|---|---|
-| FR-07, FR-08 | Tạo giỏ, tính hai dòng, xóa món, từ chối số lượng sai và thay đổi tổng khi sửa số lượng. | MC-01 đến MC-12, MC-27 và `CartControllerTest`. |
-| FR-09 | Chọn phương thức, bán 3 gói, mở hóa đơn và từ chối bán vượt tồn. | MC-14 đến MC-20, MC-26 và `CheckoutControllerTest`. |
-| FR-11 | Tồn 12 xuống 9, giao dịch lỗi không làm giảm tiếp. Kiểm thử rollback và hai nhân viên mua đơn vị cuối. | MC-18, MC-19, MC-24, MC-25, MC-26 và `CheckoutControllerTest`. |
-| Kết nối FR-10, FR-12 | Cùng mã đơn, kiểm tra quyền xem và đọc lại sau khi khởi động ứng dụng. | MC-17, MC-21 đến MC-23 và MC-29. |
+Phần kiểm thử ghi nhận việc xây dựng kịch bản, đối chiếu kết quả thực tế và chuẩn bị ảnh minh chứng. Tiền điều kiện, từng bước, dữ liệu, kết quả mong đợi và trạng thái được ghi trong [Bộ kịch bản kiểm thử](BO_KICH_BAN_KIEM_THU.md).
 
-Lượt demo trên `petshop_salespoint` của XAMPP dùng mã đơn `8B6E78D2`, bán 3 gói CAT-01 với tổng 150.000 ₫. Lượt Maven ngày 23/12/2026 ghi nhận 55/55 lượt trên H2 và MySQL 8.0.45. Lượt tích hợp ngày 27/12/2026 đạt 61/61 lượt (44 H2 và 17 MySQL), trong đó TV2 đạt 20/20. Hai ảnh IntelliJ ghi nhận 9 ca giỏ hàng và 11 ca checkout. Ảnh Checkout cập nhật ngày 27/12/2026. Lượt Maven ngày 25/12/2026 trên H2 đạt 42/42 ca, trong đó TV2 đạt 20/20. Ca mới kiểm tra giữ phương thức khi sửa giỏ hoặc thử lại sau lỗi, đồng thời đặt lại Tiền mặt khi tạo giỏ mới hoặc bán thành công. [Mục lục minh chứng TV2](https://github.com/luannguyenn889/pet-store-salespoint/blob/feature/dev/docs/tv2work/minh-chung/README.md)
+| Phạm vi | Kiểm tra đối chiếu | Kết quả |
+|---|---|---:|
+| FR-07, FR-08 | Tạo và sửa giỏ, xóa hàng, tính tiền, từ chối số lượng sai và chặn hàng không đủ điều kiện bán. | 9/9 ca giỏ hàng |
+| FR-08, FR-09, FR-11 | Ba phương thức thanh toán, đọc lại giá, bán vượt tồn và thử lại, giữ phương thức, hàng vừa ngừng bán, hoàn tác, hai phiên cùng mua gói cuối và từ chối yêu cầu không hợp lệ. | 11/11 ca checkout |
+
+Bộ kịch bản giỏ hàng và thanh toán đạt **20/20**. Lượt demo Tiền mặt bán 3 gói CAT-01 với tổng 150.000 ₫, đơn 8B6E78D2 và tồn giảm từ 12 xuống 9. Các ca bổ sung chạy trên dữ liệu H2 riêng. Ca hoàn tác sau hoàn tất đơn và ca từ chối hoàn tất đơn chưa thanh toán được đối chiếu bằng lời gọi trực tiếp ở tầng dịch vụ. [Ảnh theo từng mã ca](minh-chung/README.md) · [Ma trận và kết quả chi tiết](PHU_LUC_C_KIEM_THU.md)

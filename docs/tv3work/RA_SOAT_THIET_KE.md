@@ -59,18 +59,18 @@ Ngày 24/12, đã kiểm tra cột, khóa và bảng nối trong `information_sc
 
 Theo [minh chứng của TV2](../tv2work/minh-chung/README.md), trước khi bán, kho có 12 gói CAT-01. Nhân viên bán 3 gói với giá 50.000 đồng/gói. Đơn hoàn tất có tổng tiền 150.000 đồng và kho còn 9 gói. Lần bán tiếp theo yêu cầu 10 gói bị từ chối. Quản lý xem được đơn, nhân viên khác không mở được chi tiết đơn của người bán.
 
-Các báo cáo Maven Surefire tạo lúc 07:18 ngày 24/12 trong `petshopsalepoint/target/surefire-reports/` ghi nhận kết quả sau.
+Kết quả dưới đây là lượt Maven ghi nhận lúc 07:18 ngày 24/12/2026 trên bản tích hợp tại thời điểm rà soát. Bản hiện tại dùng [kịch bản thủ công cho Cart và Checkout](../tv2work/BO_KICH_BAN_KIEM_THU.md).
 
 | Phạm vi | Bộ kiểm thử | Số ca đạt |
 |---|---|---:|
 | Tài khoản và phân quyền | AccountSecurityTest | 7/7 |
 | Sản phẩm và tồn kho | CatalogManagementTest, InventoryManagementTest | 9/9 |
-| Giỏ hàng và thanh toán | CartControllerTest, CheckoutControllerTest | 19/19 |
+| Giỏ hàng và thanh toán | Hai bộ giỏ hàng và thanh toán ở bản tích hợp ngày 24/12 | 19/19 |
 | Đơn hàng và lịch sử | OrderFlowAndHistoryTest | 5/5 |
 | Tích hợp MySQL | AccountSecurityMySqlIT, OrderFlowAndHistoryMySqlIT | 15/15 |
 | **Tổng** | **40 ca H2 và 15 ca MySQL** | **55/55** |
 
-Không có ca lỗi, thất bại hoặc bị bỏ qua trong tám bộ trên. Các ca kiểm thử thanh toán bao gồm hoàn tác khi phát sinh lỗi sau bước hoàn tất đơn và hai nhân viên cùng bán đơn vị hàng cuối cùng. Kết quả trên lấy từ báo cáo có sẵn, chưa bao gồm kiểm tra trực quan giao diện Dashboard theo từng vai trò.
+Không có ca lỗi, thất bại hoặc bị bỏ qua trong tám bộ trên. Các ca hoàn tác và hai nhân viên cùng bán đơn vị hàng cuối được đối chiếu trong [bộ minh chứng hiện tại](../tv2work/minh-chung/README.md). Kết quả trên lấy từ báo cáo có sẵn, chưa bao gồm kiểm tra trực quan giao diện Dashboard theo từng vai trò.
 
 ## 4. Việc còn lại trước khi chốt báo cáo
 

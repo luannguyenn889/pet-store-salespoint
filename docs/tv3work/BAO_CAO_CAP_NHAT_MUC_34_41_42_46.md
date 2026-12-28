@@ -68,7 +68,7 @@
   - **Bảng Đơn hàng gần đây (5 đơn mới nhất):** Tuân thủ `BR-10` (`MANAGER` thấy tất cả, `STAFF` chỉ thấy đơn của mình).
   - **Danh sách Cần nhập bổ sung:** Top 5 sản phẩm đang kinh doanh có tồn kho thấp nhất.
 
-### 4.2 Kết quả Kiểm thử Tự động Toàn Hệ Thống (H2 + MySQL 8.0.45)
+### 4.2 Kết quả kiểm thử của bản tích hợp ngày 24/12/2026
 - **Lệnh chạy:** `mvn test -Dtest=*Test,AccountSecurityMySqlIT,OrderFlowAndHistoryMySqlIT`
 - **Ngày chạy:** 24/12/2026 — Nhánh `feature/dev`
 - **Tổng kết:** **55 / 55 PASS** (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`)
@@ -79,8 +79,10 @@
 | `AccountSecurityTest` | H2 | 7 | ✅ PASS | Đăng nhập, đăng xuất, vô hiệu hóa, phân quyền 403, CSRF |
 | `CatalogManagementTest` | H2 | 5 | ✅ PASS | FR-03, FR-04, EX-04, SKU trùng, ngừng kinh doanh |
 | `InventoryManagementTest` | H2 | 4 | ✅ PASS | FR-05, FR-06, `StockReceipt`, số lượng nhập > 0 |
-| `CartControllerTest` | H2 | 9 | ✅ PASS | FR-07, FR-08, chặn hàng hết hạn/ngừng bán/hết hàng |
-| `CheckoutControllerTest` | H2 | 10 | ✅ PASS | FR-09, FR-11, rollback khi thiếu tồn, chống bán âm |
+| Giỏ hàng tại thời điểm tích hợp | H2 | 9 | ✅ PASS | FR-07, FR-08, chặn hàng hết hạn/ngừng bán/hết hàng |
+| Thanh toán tại thời điểm tích hợp | H2 | 10 | ✅ PASS | FR-09, FR-11, rollback khi thiếu tồn, chống bán âm |
 | `OrderFlowAndHistoryMySqlIT` | **MySQL 8.0.45** | 7 | ✅ PASS | FR-10, FR-12, `orders`/`order_line` snapshot, lỗi không trừ kho |
 | `OrderFlowAndHistoryTest` | H2 | 5 | ✅ PASS | Snapshot giá `BR-08`, quyền sở hữu `BR-10` (403), mã sai (404) |
 | **TỔNG CỘNG** | **H2 + MySQL** | **55** | **✅ 100%** | **Toàn bộ FR-01 → FR-12 & EX-04** |
+
+Phần giỏ hàng và thanh toán của bản hiện tại dùng [20 ca kiểm thử theo kịch bản](../tv2work/BO_KICH_BAN_KIEM_THU.md).

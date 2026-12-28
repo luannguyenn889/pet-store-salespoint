@@ -75,18 +75,14 @@ Truy cập `http://localhost:8080/login` và đăng nhập bằng một trong 3 
 > mvn spring-boot:run "-Dspring-boot.run.useTestClasspath=true" "-Dspring-boot.run.profiles=demo,localdemo" "-Dspring-boot.run.arguments=--demo.password=123"
 > ```
 
-### 4.4 Chạy kiểm thử tự động (61/61 ca đạt)
+### 4.4 Kiểm thử
 
-- **Chạy kiểm thử đơn vị & tích hợp trên H2 (44 ca):**
-  ```powershell
-  cd petshopsalepoint
-  mvn test
-  ```
-- **Chạy toàn bộ kiểm thử H2 + tích hợp MySQL 8.0.45 (61 ca = 44 H2 + 17 MySQL):**
-  ```powershell
-  cd petshopsalepoint
-  mvn test "-Dtest=*Test,*MySqlIT"
-  ```
+Giỏ hàng và thanh toán dùng [bộ kịch bản thủ công](docs/tv2work/BO_KICH_BAN_KIEM_THU.md) gồm 20 ca, kèm [ảnh minh chứng](docs/tv2work/minh-chung/README.md).
+
+Chạy các bộ kiểm thử tự động còn lại:
+
+- **H2:** `mvn clean test` trong thư mục `petshopsalepoint`. Lượt xác minh ngày 28/12/2026 đạt 24/24 ca.
+- **H2 và MySQL:** cấu hình MySQL theo mục 4.2 rồi chạy `mvn clean test "-Dtest=*Test,*MySqlIT"` trong cùng thư mục.
 
 ---
 

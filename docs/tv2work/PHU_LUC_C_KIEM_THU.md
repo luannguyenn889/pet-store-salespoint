@@ -1,79 +1,46 @@
 # Phụ lục C · Kiểm thử và kết quả mục 6.4
 
-Bảng kết quả ghi theo từng lượt chạy. Lượt tích hợp mới nhất được đối chiếu ngày 27/12/2026. Bộ kiểm thử Maven chạy trên bản tích hợp [`25cad02`](https://github.com/luannguyenn889/pet-store-salespoint/commit/25cad0208a814ce02a00071239ceedeff03852f2) bằng Java 21.0.12.1 và Maven 3.10.0, với H2 và MySQL 8.0.45. Lượt kiểm thử giao diện và đối chiếu phpMyAdmin dùng schema `petshop_salespoint` trên XAMPP (MariaDB 10.11.16), với dữ liệu demo của cả nhóm.
+## Kiểm thử theo kịch bản giỏ hàng và thanh toán
 
-## Kiểm thử tự động
+[Bộ kịch bản giỏ hàng và thanh toán](BO_KICH_BAN_KIEM_THU.md) ghi **20/20 ca đạt**. Mỗi ca có dữ liệu đầu vào, các bước thực hiện, kết quả mong đợi, kết quả thực tế và ảnh minh chứng theo mã ca. Các ca giỏ hàng và một số ca checkout dùng dữ liệu demo trên XAMPP (MariaDB). Những lần kiểm tra bổ sung dùng một bản demo H2 riêng.
 
-### Lượt chạy ngày 27/12/2026 · H2 và MySQL
+| Nhóm | Mã ca | Kết quả | Minh chứng |
+|---|---|---:|---|
+| Giỏ hàng | TC-CART-01 đến TC-CART-09 | 9/9 | [TC-CART-02 · hai dòng, tổng 160.000 đồng](minh-chung/FR07-FR08/TC-CART-02-them-hai-mat-hang-va-tinh-tong.png) |
+| Thanh toán | TC-CHECKOUT-01 đến TC-CHECKOUT-11 | 11/11 | [TC-CHECKOUT-01 · hóa đơn 150.000 đồng, tồn còn 9](minh-chung/FR09-FR11/TC-CHECKOUT-01-ban-3-goi-bang-tien-mat-03-thanh-cong.png) · [TC-CHECKOUT-04 · từ chối bán vượt tồn](minh-chung/FR09-FR11/TC-CHECKOUT-04-vuot-ton-sua-gio-roi-thanh-toan-lai-01-vuot-ton.png) |
 
-Bộ kiểm thử tích hợp đạt **61/61 lượt**, gồm **44/44 ca trên H2** và **17/17 ca trên MySQL 8.0.45**, với 0 thất bại, 0 lỗi và 0 lượt bỏ qua.
+[Xem toàn bộ 20 ca và ảnh theo mã](BO_KICH_BAN_KIEM_THU.md) · [Tải tệp Excel](testcase.xlsx)
 
-| Thành viên | Các bộ trên H2 | Các bộ trên MySQL 8.0.45 | Tổng lượt đạt |
-|---|---|---|---:|
-| TV1 | CatalogManagementTest (6), InventoryManagementTest (4) | | **10/10** |
-| TV2 | CartControllerTest (9), CheckoutControllerTest (11) | | **20/20** |
-| TV3 | AccountSecurityTest (8), OrderFlowAndHistoryTest (6) | AccountSecurityMySqlIT (9), OrderFlowAndHistoryMySqlIT (8) | **31/31** |
-| **Tổng** | **44/44** | **17/17** | **61/61** |
+### Ảnh minh chứng đại diện
 
-Lệnh Maven dùng `-Dtest=*Test,*MySqlIT` với Java 21. Hai bộ MySQL được chạy trên cổng 33307 và dùng schema kiểm thử riêng. Hai ca TV2 được nêu trong báo cáo là giữ phương thức thanh toán khi thử lại và xử lý hai nhân viên đồng thời bán sản phẩm cuối. [Bản tích hợp dùng để kiểm chứng](https://github.com/luannguyenn889/pet-store-salespoint/commit/2c1ed5ad31a19140f1fbadc729f099b243c91c83)
+![TC-CART-02. Giỏ có hai dòng, tổng 160.000 đồng.](minh-chung/FR07-FR08/TC-CART-02-them-hai-mat-hang-va-tinh-tong.png)
 
-### Lượt chạy ngày 25/12/2026 · H2
+**Hình C.1.** TC-CART-02 hiển thị hai dòng hàng với tổng 160.000 đồng.
 
-Lượt `mvn test` trên bản tích hợp sau khi bổ sung giữ phương thức thanh toán đạt **42/42 ca**, gồm **20/20 ca của TV2**, với 0 thất bại, 0 lỗi và 0 lượt bỏ qua.
+![TC-CHECKOUT-01. Hóa đơn Tiền mặt 150.000 đồng, tồn còn 9 gói.](minh-chung/FR09-FR11/TC-CHECKOUT-01-ban-3-goi-bang-tien-mat-03-thanh-cong.png)
 
-| Thành viên | Bộ kiểm thử | Kết quả trên H2 |
-|---|---|---:|
-| TV1 | CatalogManagementTest (5), InventoryManagementTest (4) | **9/9** |
-| TV2 | CartControllerTest (9), CheckoutControllerTest (11) | **20/20** |
-| TV3 | AccountSecurityTest (8), OrderFlowAndHistoryTest (5) | **13/13** |
-| **Tổng** | 6 bộ kiểm thử trên H2 | **42/42** |
+**Hình C.2.** TC-CHECKOUT-01 ghi nhận bán 3 gói bằng Tiền mặt. Hóa đơn là 150.000 đồng và tồn giảm từ 12 xuống 9.
 
-[Bản tích hợp dùng để chạy thử](https://github.com/luannguyenn889/pet-store-salespoint/commit/d5f0d181464f531082f11c7257528448b7d20e41)
+### Kết quả theo mã ca
 
-### Lượt chạy ngày 23/12/2026 · H2 và MySQL
+| Mã ca | Đối chiếu |
+|---|---|
+| TC-CART-01 đến TC-CART-03 | Mở giỏ, thêm hai dòng được 160.000 đồng, xóa dòng thứ hai còn 100.000 đồng. |
+| TC-CART-04 đến TC-CART-08 | Chặn số lượng sai, hàng hết hạn, ngừng bán và hết hàng. Làm trống xóa toàn bộ dòng và giữ giỏ đang mở. |
+| TC-CART-09 | Sửa 4 gói còn 3, tổng giảm từ 200.000 xuống 150.000 đồng. |
+| TC-CHECKOUT-01 đến TC-CHECKOUT-03 | Mỗi phương thức bán 3 gói từ tồn 12, tạo một đơn 150.000 đồng và còn 9. |
+| TC-CHECKOUT-04 đến TC-CHECKOUT-05 | Bán vượt tồn bị chặn, giữ lựa chọn khi sửa hoặc thử lại. Tạo giỏ mới đặt lại Tiền mặt. |
+| TC-CHECKOUT-06 đến TC-CHECKOUT-07 | Giá mới cho tổng 165.000 đồng. Mặt hàng vừa ngừng bán bị từ chối khi checkout. |
+| TC-CHECKOUT-08 | Gọi dịch vụ và chèn lỗi trước commit. Tồn trở về 12, số đơn trở về ban đầu, giỏ còn 3 gói. |
+| TC-CHECKOUT-09 | Hai phiên mua gói cuối. Một lượt tạo đơn, lượt còn lại báo tồn 0. |
+| TC-CHECKOUT-10 | Phương thức thiếu hoặc lạ báo lỗi. Yêu cầu từ quản lý bị từ chối với HTTP 403. |
+| TC-CHECKOUT-11 | Gọi hoàn tất đơn chưa thanh toán trực tiếp ở tầng dịch vụ. Salespoint trả lỗi, tồn vẫn 12. |
 
-Lệnh chạy tại thư mục Maven. Các ca MySQL dùng kết nối nội bộ 127.0.0.1:33307 và mỗi bộ tự tạo schema kiểm thử.
+## Đối chiếu phân quyền và lịch sử đơn
 
-```powershell
-mvn -B "-Dstyle.color=never" "-DargLine=-XX:ActiveProcessorCount=4" "-Dtest=*Test,*MySqlIT" test
-```
+- Quản lý gửi yêu cầu checkout nhận HTTP 403 trong TC-CHECKOUT-10. Quyền nhập kho của quản lý và việc chặn nhân viên được đối chiếu trong [minh chứng FR-02](../tv3work/MINH_CHUNG_FR01_FR02.md).
+- Minh chứng FR-10 và FR-12 về lưu đơn, quyền xem chi tiết đơn và mở lại hóa đơn có trong [tài liệu đơn hàng](../tv3work/MINH_CHUNG_FR10_FR12.md).
 
-| Nhóm test | Hệ CSDL | Đạt | Chưa đạt | Bỏ qua |
-|---|---|---:|---:|---:|
-| AccountSecurityTest | H2 | 7 | 0 | 0 |
-| CartControllerTest | H2 | 9 | 0 | 0 |
-| CatalogManagementTest | H2 | 5 | 0 | 0 |
-| CheckoutControllerTest | H2 | 10 | 0 | 0 |
-| InventoryManagementTest | H2 | 4 | 0 | 0 |
-| OrderFlowAndHistoryTest | H2 | 5 | 0 | 0 |
-| AccountSecurityMySqlIT | MySQL | 8 | 0 | 0 |
-| OrderFlowAndHistoryMySqlIT | MySQL | 7 | 0 | 0 |
-| **Tổng lượt chạy** | | **55** | **0** | **0** |
+## Kết quả kiểm thử tự động của các phân hệ khác
 
-Maven báo `BUILD SUCCESS`. Hai bộ MySQL có ca chạy lại quy tắc đã thử trên H2. Tổng 55 là số lượt chạy Maven trên cả hai hệ CSDL. [Tổng hợp kết quả Maven và ảnh kiểm thử](minh-chung/README.md#tổng-hợp-kết-quả)
-
-## Ma trận ca thử
-
-| Mã | FR hoặc quy tắc | Cách thử | Kết quả thực tế | Nguồn |
-|---|---|---|---|---|
-| C01 | FR-07 | Mở giỏ, thêm hai dòng, sửa rồi xóa dòng DOG-02 | Đạt. Giỏ hiển thị đúng dòng còn lại. | MC-01–04 |
-| C02 | FR-07, BR-02, BR-03 | Số 0, âm, lẻ. Thử hàng hết hạn, ngừng bán và hết hàng | Đạt. Báo lỗi, giỏ giữ nguyên trong cả sáu ca. | MC-05–10 |
-| C03 | FR-08, BR-04 | Hai dòng 2 × 50.000 và 3 × 20.000. Xóa dòng thứ hai. Đổi 4 gói còn 3. | Đạt. 160.000 → 100.000, 200.000 → 150.000 đồng. | MC-03–04, MC-12, MC-15 |
-| C04 | FR-08, BR-04 | Gửi tổng client 1, đổi giá danh mục lên 55.000 trước khi mua 3 | Đạt. Đơn và thẻ xác nhận đều 165.000 đồng. | CheckoutControllerTest.pricesFromCatalogAndIgnoresClientTotal |
-| C05 | FR-09, FR-11 | Tiền mặt, Chuyển khoản, Thẻ. Mỗi ca bán 3 từ tồn 12 | Đạt. Mỗi phương thức lưu đúng, tồn 12 → 9. Gửi lại trên giỏ đã dọn không tạo thêm đơn. | `CheckoutControllerTest.completesOrderAndDeductsStockExactlyOnce` cho cả ba phương thức. MC-13–18 ghi lại lượt bán Tiền mặt. |
-| C06 | FR-09, BR-06, FR-11 | Thử bán 10 khi còn 9 | Đạt. Báo còn 9, giỏ giữ 10, dữ liệu giữ một đơn và tồn 9. | MC-19–20, MC-24 và CheckoutControllerTest |
-| C07 | FR-09, FR-11 | Ném lỗi sau completeOrder trên endpoint thật trong hệ kiểm thử | Đạt. Tồn giảm trong transaction rồi quay về 12, không có đơn mới, giỏ giữ 3. | [MC-26](minh-chung/KIEM-THU-GIT/MC-26-intellij-checkout-11-ca.png) và `CheckoutControllerTest.rollsBackStockAndOrderWhenFailureOccursAfterCompletion` |
-| C08 | FR-09, FR-11 | Hai phiên nhân viên cùng xác nhận mua khi kho còn đúng một sản phẩm | Đạt trên H2. Một đơn hoàn tất, yêu cầu còn lại báo tồn 0, số đơn tăng đúng một và tồn cuối bằng 0. | CheckoutControllerTest.onlyOneCashierCanSellLastUnit |
-| C09 | FR-09 | Giỏ trống, phương thức thiếu/sai, sản phẩm ngừng bán sau khi thêm, yêu cầu hoàn tất đơn chưa thanh toán | Đạt. Từ chối và giữ kho. Ca giỏ trống được kiểm tra bằng cách gửi lại yêu cầu sau khi bán thành công. | `CheckoutControllerTest` |
-| C10 | FR-02, FR-12 | MANAGER gửi checkout, STAFF truy cập nhập kho, staff2 mở đơn của staff | Đạt. Các yêu cầu trái vai trò hoặc quyền sở hữu trả 403. | `AccountSecurityTest`, `CheckoutControllerTest`, `OrderFlowAndHistoryTest` và MC-21–23 |
-| C11 | FR-10, FR-12 | Đối chiếu mã đơn, dòng hàng, giá và tồn trong phpMyAdmin, rồi mở lại đơn sau khi khởi động lại ứng dụng | Đạt. Cùng hóa đơn 150.000 đồng, tồn 9, một đơn hoàn tất. | MC-25, MC-29 |
-| C12 | FR-09 | Chọn Chuyển khoản, xác nhận khi vượt tồn rồi sửa giỏ để thử lại. Thử Thẻ khi sửa giỏ. | Đạt trên H2. Lựa chọn giữ nguyên khi lỗi hoặc sửa giỏ. Bán thành công hoặc tạo giỏ mới đặt lại Tiền mặt. | [CheckoutControllerTest](../../petshopsalepoint/src/test/java/org/example/checkout/CheckoutControllerTest.java) · rejectsTenWhenNineRemainAndKeepsCart · cartEditsRememberSelectedPaymentAndNewCartResetsIt · completesOrderAndDeductsStockExactlyOnce |
-
-### Lỗi phát hiện và xử lý trong tích hợp
-
-- Mapping xem trước trùng controller thật sau khi ghép. Gỡ các mapping đã có chức năng thay thế.
-- Fixture của test kế thừa trên MySQL trùng SKU. Đổi SKU ở hai ca MySQL riêng, giữ kiểm tra lưu đơn và thiếu tồn.
-- Truy cập dòng đơn lazy trong test checkout cần transaction đọc. Đặt assertion trong TransactionTemplate và chạy lại cả bộ.
-- Lỗi mô phỏng sau completeOrder được chèn vào đối tượng test nằm bên trong proxy. Chạy qua endpoint để đo cả giá trị tạm thời và dữ liệu sau rollback.
-
-Ảnh lỗi nghiệp vụ ở giao diện sử dụng dữ liệu demo tích hợp. Lỗi chủ động và bán đồng thời được đo bằng bộ kiểm thử, với kết quả Maven đi kèm.
+Lượt Maven trên bản sao mã nguồn ngày 28/12/2026 đạt **24/24 ca H2**, gồm 8 ca tài khoản, 6 ca sản phẩm, 4 ca tồn kho và 6 ca đơn hàng. Không có ca lỗi, thất bại hay bỏ qua.
