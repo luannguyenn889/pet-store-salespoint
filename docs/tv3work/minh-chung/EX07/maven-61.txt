@@ -1,0 +1,16 @@
+﻿KẾT QUẢ MAVEN SUREFIRE • 27/12/2026
+Nguồn: target/surefire-reports/TEST-org.example.*.xml
+Lệnh chạy toàn bộ: mvn test "-Dtest=*Test,*MySqlIT"
+
+18:58:52  H2  org.example.account.AccountSecurityTest  |  Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.073 s
+18:58:55  H2  org.example.cart.CartControllerTest  |  Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.14 s
+18:58:56  H2  org.example.catalog.CatalogManagementTest  |  Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.095 s
+18:59:06  H2  org.example.checkout.CheckoutControllerTest  |  Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.05 s
+18:59:07  H2  org.example.inventory.InventoryManagementTest  |  Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.797 s
+18:59:14  H2  org.example.order.OrderFlowAndHistoryTest  |  Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.553 s
+18:58:47  MySQL  org.example.account.AccountSecurityMySqlIT  |  Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.229 s
+18:59:13  MySQL  org.example.order.OrderFlowAndHistoryMySqlIT  |  Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.436 s
+
+H2: 44/44 | MySQL 8.0.45: 17/17
+Tổng: 61/61 lượt đạt. Không có ca lỗi, thất bại hoặc bỏ qua.
+Các phương thức chạy trên cả hai môi trường được tính riêng.
