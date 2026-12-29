@@ -1,0 +1,10 @@
+MySQL 8.0.45
+SELECT order_id,order_status,date_created FROM orders
+{order_id=5f7de2d8-45d5-4e07-b690-f9fbe2b34781, order_status=COMPLETED, date_created=2026-12-23T15:16:50.719076}
+{order_id=f146de0d-3ef9-4658-88e1-4d9eafbad146, order_status=COMPLETED, date_created=2026-12-23T15:16:50.664058}
+SELECT order_line_id,product_name,quantity_amount,price FROM order_line
+{order_line_id=d5d2b75a-e892-46e3-a214-43648a757824, product_name=Bóng Cao Su Gai, quantity_amount=2.00, price=VND 60000}
+{order_line_id=e553e7cd-42bd-4bf6-9294-09015ae2bf06, product_name=Pate Mèo Cá Ngừ, quantity_amount=3.00, price=VND 150000}
+SELECT * FROM orders_order_lines
+{order_order_id=5f7de2d8-45d5-4e07-b690-f9fbe2b34781, order_lines_order_line_id=d5d2b75a-e892-46e3-a214-43648a757824}
+{order_order_id=f146de0d-3ef9-4658-88e1-4d9eafbad146, order_lines_order_line_id=e553e7cd-42bd-4bf6-9294-09015ae2bf06}

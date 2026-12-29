@@ -1,0 +1,12 @@
+Maven Surefire  •  27/12/2026
+org.example.order.OrderFlowAndHistoryMySqlIT
+8 lượt đạt, 0 lỗi, 0 thất bại, 0 bỏ qua.
+
+LT-54  reopeningInvoicePreservesStockAndOriginalTotal  0.232 s  Đạt
+LT-55  unknownAndOpenOrdersReturn404  0.059 s  Đạt
+LT-56  staffSavesCompletedOrderWithSnapshotUnitPrice  0.074 s  Đạt
+LT-57  managerCannotCreateOrder  0.032 s  Đạt
+LT-58  managerSeesAllOrdersWhileStaffSeesOnlyOwnOrders  0.181 s  Đạt
+LT-59  emptyCartIsRejected  0.03 s  Đạt
+LT-60  verifyMySqlOrderPersistenceAndSnapshot(JdbcTemplate, Catalog, UniqueInventory)  0.104 s  Đạt
+LT-61  failedOrderDoesNotReduceInventory(Catalog, UniqueInventory)  0.102 s  Đạt

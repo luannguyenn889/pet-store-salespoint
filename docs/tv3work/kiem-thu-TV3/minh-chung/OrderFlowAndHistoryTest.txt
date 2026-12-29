@@ -1,0 +1,10 @@
+Maven Surefire  •  27/12/2026
+org.example.order.OrderFlowAndHistoryTest
+6 lượt đạt, 0 lỗi, 0 thất bại, 0 bỏ qua.
+
+LT-39  reopeningInvoicePreservesStockAndOriginalTotal  0.165 s  Đạt
+LT-40  unknownAndOpenOrdersReturn404  0.049 s  Đạt
+LT-41  staffSavesCompletedOrderWithSnapshotUnitPrice  0.07 s  Đạt
+LT-42  managerCannotCreateOrder  0.017 s  Đạt
+LT-43  managerSeesAllOrdersWhileStaffSeesOnlyOwnOrders  0.201 s  Đạt
+LT-44  emptyCartIsRejected  0.015 s  Đạt

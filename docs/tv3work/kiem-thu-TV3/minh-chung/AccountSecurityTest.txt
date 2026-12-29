@@ -1,0 +1,12 @@
+Maven Surefire  •  27/12/2026
+org.example.account.AccountSecurityTest
+8 lượt đạt, 0 lỗi, 0 thất bại, 0 bỏ qua.
+
+LT-01  demoAccountsAreNotOverwrittenAndPasswordsAreHashed  0.061 s  Đạt
+LT-02  badPasswordDoesNotStartAuthenticatedSession  0.361 s  Đạt
+LT-03  missingLoginFieldsAreRejectedBeforeAuthentication  0.028 s  Đạt
+LT-04  disabledAccountCannotLogin  0.03 s  Đạt
+LT-05  managerCanRestockButCannotSell  0.385 s  Đạt
+LT-06  guestMustLogin  0.044 s  Đạt
+LT-07  staffCanSellButCannotManageEvenWithValidCsrf  0.424 s  Đạt
+LT-08  logoutInvalidatesSessionAndRequiresCsrf  0.091 s  Đạt

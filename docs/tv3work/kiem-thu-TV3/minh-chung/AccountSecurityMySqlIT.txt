@@ -1,0 +1,13 @@
+Maven Surefire  •  27/12/2026
+org.example.account.AccountSecurityMySqlIT
+9 lượt đạt, 0 lỗi, 0 thất bại, 0 bỏ qua.
+
+LT-45  demoAccountsAreNotOverwrittenAndPasswordsAreHashed  0.761 s  Đạt
+LT-46  badPasswordDoesNotStartAuthenticatedSession  1.136 s  Đạt
+LT-47  missingLoginFieldsAreRejectedBeforeAuthentication  0.064 s  Đạt
+LT-48  disabledAccountCannotLogin  0.07 s  Đạt
+LT-49  managerCanRestockButCannotSell  0.724 s  Đạt
+LT-50  guestMustLogin  0.032 s  Đạt
+LT-51  staffCanSellButCannotManageEvenWithValidCsrf  0.798 s  Đạt
+LT-52  logoutInvalidatesSessionAndRequiresCsrf  0.105 s  Đạt
+LT-53  verifyMySqlAccountsAndPasswordEncoding(JdbcTemplate, PasswordEncoder)  0.276 s  Đạt
