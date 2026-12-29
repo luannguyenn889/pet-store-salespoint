@@ -65,6 +65,12 @@ class OrderFlowAndHistoryTest {
         inventory.save(new UniqueInventoryItem(dogToy, Quantity.of(20)));
     }
 
+    /**
+     * TV3-12 – Giữ giá và phương thức thanh toán (FR-10, FR-12).
+     * Sau khi tăng giá lên 99.000 đồng, đơn chuyển khoản đã hoàn tất vẫn phải ghi ba gói giá 50.000 đồng,
+     * tổng 150.000 đồng.
+     * D04: H2 LT-41 · MySQL LT-56.
+     */
     @Test
     @WithMockUser(username = "staff", roles = "STAFF")
     void staffSavesCompletedOrderWithSnapshotUnitPrice() throws Exception {
@@ -97,6 +103,11 @@ class OrderFlowAndHistoryTest {
                 .andExpect(content().string(containsString("150.000 ₫")));
     }
 
+    /**
+     * TV3-10 – Mở lại hóa đơn (FR-12, EX-07).
+     * Mở hóa đơn hai lần phải hiển thị nút in và tổng 60.000 đồng mà không làm thay đổi tồn kho sau bán.
+     * D04: H2 LT-39 · MySQL LT-54.
+     */
     @Test
     @WithMockUser(username = "staff", roles = "STAFF")
     void reopeningInvoicePreservesStockAndOriginalTotal() throws Exception {
@@ -116,6 +127,11 @@ class OrderFlowAndHistoryTest {
         assertThat(orderManagement.get(id).orElseThrow().getTotal()).isEqualTo(Money.of(60_000, "VND"));
     }
 
+    /**
+     * TV3-13 – Quản lý không được lập đơn (FR-02, FR-10).
+     * Người quản lý gọi trực tiếp dịch vụ tạo đơn phải nhận {@code AccessDeniedException}.
+     * D04: H2 LT-42 · MySQL LT-57.
+     */
     @Test
     @WithMockUser(username = "manager", roles = "MANAGER")
     void managerCannotCreateOrder() {
@@ -124,6 +140,11 @@ class OrderFlowAndHistoryTest {
                 .isInstanceOf(AccessDeniedException.class);
     }
 
+    /**
+     * TV3-15 – Từ chối giỏ trống (FR-10).
+     * Dịch vụ phải từ chối giỏ trống bằng {@code IllegalArgumentException} dù nhân viên đã chọn tiền mặt.
+     * D04: H2 LT-44 · MySQL LT-59.
+     */
     @Test
     @WithMockUser(username = "staff", roles = "STAFF")
     void emptyCartIsRejected() {
@@ -131,6 +152,12 @@ class OrderFlowAndHistoryTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /**
+     * TV3-14 – Giới hạn xem và in đơn (FR-12, EX-07).
+     * Quản lý xem được cả hai đơn. Nhân viên chỉ thấy đơn của mình và nhận 403, không có nút in khi mở đơn
+     * của người khác.
+     * D04: H2 LT-43 · MySQL LT-58.
+     */
     @Test
     void managerSeesAllOrdersWhileStaffSeesOnlyOwnOrders() throws Exception {
         var staffAccount = accounts.findByUsername("staff").orElseThrow();
@@ -175,6 +202,11 @@ class OrderFlowAndHistoryTest {
                 .andExpect(content().string(not(containsString("window.print()"))));
     }
 
+    /**
+     * TV3-11 – Đơn không tồn tại hoặc chưa hoàn tất (FR-12).
+     * Mã đơn không tồn tại và đơn còn ở trạng thái OPEN đều phải trả về 404 khi xem chi tiết.
+     * D04: H2 LT-40 · MySQL LT-55.
+     */
     @Test
     void unknownAndOpenOrdersReturn404() throws Exception {
         mvc.perform(get("/orders/does-not-exist").with(user("manager").roles("MANAGER")))

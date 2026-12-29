@@ -74,6 +74,12 @@ class OrderFlowAndHistoryMySqlIT extends OrderFlowAndHistoryTest {
         }
     }
 
+    /**
+     * TV3-16 – Đối chiếu giá lịch sử bằng SQL (FR-10, FR-12).
+     * Bán hai gói giá 80.000 đồng rồi đổi giá lên 120.000 đồng. MySQL phải giữ đơn COMPLETED, thành tiền
+     * dòng 160.000 đồng và tồn còn 8.
+     * D04: MySQL LT-60.
+     */
     @Test
     @WithMockUser(username = "staff", roles = "STAFF")
     void verifyMySqlOrderPersistenceAndSnapshot(@Autowired JdbcTemplate jdbc,
@@ -123,6 +129,12 @@ class OrderFlowAndHistoryMySqlIT extends OrderFlowAndHistoryTest {
         System.out.println("ORDER_MYSQL: đã xác minh orders, order_line snapshot và trừ kho trên MySQL");
     }
 
+    /**
+     * TV3-17 – Không trừ tồn khi đơn thất bại (FR-10, FR-11).
+     * Khi mua 5 sản phẩm nhưng chỉ còn 2, dịch vụ phải báo {@code OrderCompletionFailure} và giữ nguyên
+     * tồn kho là 2.
+     * D04: MySQL LT-61.
+     */
     @Test
     @WithMockUser(username = "staff", roles = "STAFF")
     void failedOrderDoesNotReduceInventory(@Autowired Catalog<Product> productCatalog,

@@ -12,7 +12,7 @@
 | Thực tế | ID giữ nguyên. Chuỗi mật khẩu không chứa mật khẩu mẫu. |
 | Đạt | H2 LT-01 · MySQL LT-45 |
 
-[Phương thức demoAccountsAreNotOverwrittenAndPasswordsAreHashed](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L123)
+[Phương thức demoAccountsAreNotOverwrittenAndPasswordsAreHashed](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L164)
 
 [LT-01](minh-chung/AccountSecurityTest.txt) · [LT-45](minh-chung/AccountSecurityMySqlIT.txt) · [MC-09-mysql-tai-khoan-va-vai-tro.png](minh-chung/MC-09-mysql-tai-khoan-va-vai-tro.png)
 
@@ -27,7 +27,7 @@
 | Thực tế | Chuyển đến /login?error và hiện “Không thể đăng nhập”. |
 | Đạt | H2 LT-02 · MySQL LT-46 |
 
-[Phương thức badPasswordDoesNotStartAuthenticatedSession](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L65)
+[Phương thức badPasswordDoesNotStartAuthenticatedSession](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L80)
 
 [LT-02](minh-chung/AccountSecurityTest.txt) · [LT-46](minh-chung/AccountSecurityMySqlIT.txt) · [MC-04-dang-nhap-that-bai.png](minh-chung/MC-04-dang-nhap-that-bai.png)
 
@@ -42,7 +42,7 @@
 | Thực tế | Ba phản hồi phân biệt both, username và password. Trang thiếu cả hai hiện đủ hai lỗi. |
 | Đạt | H2 LT-03 · MySQL LT-47 |
 
-[Phương thức missingLoginFieldsAreRejectedBeforeAuthentication](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L50)
+[Phương thức missingLoginFieldsAreRejectedBeforeAuthentication](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L60)
 
 [LT-03](minh-chung/AccountSecurityTest.txt) · [LT-47](minh-chung/AccountSecurityMySqlIT.txt) · [MC-04a-bo-trong-hai-truong.png](minh-chung/MC-04a-bo-trong-hai-truong.png) · [MC-04b-bo-trong-mat-khau.png](minh-chung/MC-04b-bo-trong-mat-khau.png)
 
@@ -57,7 +57,7 @@
 | Thực tế | Không xác thực và chuyển đến /login?error. |
 | Đạt | H2 LT-04 · MySQL LT-48 |
 
-[Phương thức disabledAccountCannotLogin](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L73)
+[Phương thức disabledAccountCannotLogin](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L93)
 
 [LT-04](minh-chung/AccountSecurityTest.txt) · [LT-48](minh-chung/AccountSecurityMySqlIT.txt)
 
@@ -72,7 +72,7 @@
 | Thực tế | Ba trang quản lý trả 200. Giỏ và thanh toán trả 403. Trang chủ ẩn liên kết giỏ. |
 | Đạt | H2 LT-05 · MySQL LT-49 |
 
-[Phương thức managerCanRestockButCannotSell](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L82)
+[Phương thức managerCanRestockButCannotSell](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L107)
 
 [LT-05](minh-chung/AccountSecurityTest.txt) · [LT-49](minh-chung/AccountSecurityMySqlIT.txt) · [MC-02-dang-nhap-quan-ly.png](minh-chung/MC-02-dang-nhap-quan-ly.png) · [MC-08-tu-choi-gio-hang-403.png](minh-chung/MC-08-tu-choi-gio-hang-403.png)
 
@@ -87,7 +87,7 @@
 | Thực tế | Trang đăng nhập trả 200 và có CSRF. Bốn đường dẫn chuyển về /login. |
 | Đạt | H2 LT-06 · MySQL LT-50 |
 
-[Phương thức guestMustLogin](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L42)
+[Phương thức guestMustLogin](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L47)
 
 [LT-06](minh-chung/AccountSecurityTest.txt) · [LT-50](minh-chung/AccountSecurityMySqlIT.txt) · [MC-01-giao-dien-dang-nhap.png](minh-chung/MC-01-giao-dien-dang-nhap.png)
 
@@ -102,7 +102,7 @@
 | Thực tế | Bốn trang xem trả 200. Các yêu cầu quản lý trả 403 kể cả khi có CSRF. |
 | Đạt | H2 LT-07 · MySQL LT-51 |
 
-[Phương thức staffCanSellButCannotManageEvenWithValidCsrf](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L95)
+[Phương thức staffCanSellButCannotManageEvenWithValidCsrf](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L126)
 
 [LT-07](minh-chung/AccountSecurityTest.txt) · [LT-51](minh-chung/AccountSecurityMySqlIT.txt) · [MC-03-dang-nhap-nhan-vien.png](minh-chung/MC-03-dang-nhap-nhan-vien.png) · [MC-07-tu-choi-nhap-kho-403.png](minh-chung/MC-07-tu-choi-nhap-kho-403.png)
 
@@ -117,7 +117,7 @@
 | Thực tế | Lần đầu trả 403. Lần sau chuyển tới /login?logout, phiên cũ mất hiệu lực. |
 | Đạt | H2 LT-08 · MySQL LT-52 |
 
-[Phương thức logoutInvalidatesSessionAndRequiresCsrf](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L112)
+[Phương thức logoutInvalidatesSessionAndRequiresCsrf](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityTest.java#L148)
 
 [LT-08](minh-chung/AccountSecurityTest.txt) · [LT-52](minh-chung/AccountSecurityMySqlIT.txt) · [MC-05-dang-xuat-thanh-cong.png](minh-chung/MC-05-dang-xuat-thanh-cong.png)
 
@@ -132,7 +132,7 @@
 | Thực tế | manager có vai trò MANAGER. staff và staff2 có vai trò STAFF. Cả ba chuỗi băm đều khớp. |
 | Đạt | MySQL LT-53 |
 
-[Phương thức verifyMySqlAccountsAndPasswordEncoding](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityMySqlIT.java#L66)
+[Phương thức verifyMySqlAccountsAndPasswordEncoding](../../../petshopsalepoint/src/test/java/org/example/account/AccountSecurityMySqlIT.java#L72)
 
 [LT-53](minh-chung/AccountSecurityMySqlIT.txt) · [MC-09-mysql-tai-khoan-va-vai-tro.png](minh-chung/MC-09-mysql-tai-khoan-va-vai-tro.png)
 
@@ -147,7 +147,7 @@
 | Thực tế | Cả hai lượt trả 200, có window.print() và 60.000 đồng. Tồn không đổi khi mở lại. |
 | Đạt | H2 LT-39 · MySQL LT-54 |
 
-[Phương thức reopeningInvoicePreservesStockAndOriginalTotal](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L102)
+[Phương thức reopeningInvoicePreservesStockAndOriginalTotal](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L113)
 
 [LT-39](minh-chung/OrderFlowAndHistoryTest.txt) · [LT-54](minh-chung/OrderFlowAndHistoryMySqlIT.txt) · [sau-screen.png](minh-chung/sau-screen.png) · [sau.pdf](minh-chung/sau.pdf)
 
@@ -162,7 +162,7 @@
 | Thực tế | Cả hai yêu cầu trả HTTP 404. |
 | Đạt | H2 LT-40 · MySQL LT-55 |
 
-[Phương thức unknownAndOpenOrdersReturn404](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L179)
+[Phương thức unknownAndOpenOrdersReturn404](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L211)
 
 [LT-40](minh-chung/OrderFlowAndHistoryTest.txt) · [LT-55](minh-chung/OrderFlowAndHistoryMySqlIT.txt) · [MC-20-khong-ton-tai.png](minh-chung/MC-20-khong-ton-tai.png)
 
@@ -177,7 +177,7 @@
 | Thực tế | Đơn COMPLETED ghi chuyển khoản, người bán staff, đơn giá 50.000 đồng và tổng 150.000 đồng. |
 | Đạt | H2 LT-41 · MySQL LT-56 |
 
-[Phương thức staffSavesCompletedOrderWithSnapshotUnitPrice](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L70)
+[Phương thức staffSavesCompletedOrderWithSnapshotUnitPrice](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L76)
 
 [LT-41](minh-chung/OrderFlowAndHistoryTest.txt) · [LT-56](minh-chung/OrderFlowAndHistoryMySqlIT.txt) · [MC-14-luu-don.txt](minh-chung/MC-14-luu-don.txt) · [MC-21-gia-cu.png](minh-chung/MC-21-gia-cu.png)
 
@@ -192,7 +192,7 @@
 | Thực tế | Dịch vụ phát sinh AccessDeniedException. |
 | Đạt | H2 LT-42 · MySQL LT-57 |
 
-[Phương thức managerCannotCreateOrder](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L121)
+[Phương thức managerCannotCreateOrder](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L137)
 
 [LT-42](minh-chung/OrderFlowAndHistoryTest.txt) · [LT-57](minh-chung/OrderFlowAndHistoryMySqlIT.txt)
 
@@ -207,7 +207,7 @@
 | Thực tế | Quản lý xem được và có nút in. staff chỉ thấy đơn mình, mở đơn khác nhận 403 và không có nút in. |
 | Đạt | H2 LT-43 · MySQL LT-58 |
 
-[Phương thức managerSeesAllOrdersWhileStaffSeesOnlyOwnOrders](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L135)
+[Phương thức managerSeesAllOrdersWhileStaffSeesOnlyOwnOrders](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L162)
 
 [LT-43](minh-chung/OrderFlowAndHistoryTest.txt) · [LT-58](minh-chung/OrderFlowAndHistoryMySqlIT.txt) · [MC-16-manager.png](minh-chung/MC-16-manager.png) · [MC-17-staff.png](minh-chung/MC-17-staff.png) · [MC-19-tu-choi.png](minh-chung/MC-19-tu-choi.png)
 
@@ -222,7 +222,7 @@
 | Thực tế | Dịch vụ phát sinh IllegalArgumentException. |
 | Đạt | H2 LT-44 · MySQL LT-59 |
 
-[Phương thức emptyCartIsRejected](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L129)
+[Phương thức emptyCartIsRejected](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryTest.java#L150)
 
 [LT-44](minh-chung/OrderFlowAndHistoryTest.txt) · [LT-59](minh-chung/OrderFlowAndHistoryMySqlIT.txt)
 
@@ -237,7 +237,7 @@
 | Thực tế | Một đơn COMPLETED, tên hàng giữ nguyên, thành tiền 160.000 đồng và tồn còn 8. |
 | Đạt | MySQL LT-60 |
 
-[Phương thức verifyMySqlOrderPersistenceAndSnapshot](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryMySqlIT.java#L79)
+[Phương thức verifyMySqlOrderPersistenceAndSnapshot](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryMySqlIT.java#L85)
 
 [LT-60](minh-chung/OrderFlowAndHistoryMySqlIT.txt) · [MC-15-truy-van-mysql.txt](minh-chung/MC-15-truy-van-mysql.txt)
 
@@ -252,6 +252,6 @@
 | Thực tế | Phát sinh OrderCompletionFailure. Tồn vẫn là 2. |
 | Đạt | MySQL LT-61 |
 
-[Phương thức failedOrderDoesNotReduceInventory](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryMySqlIT.java#L128)
+[Phương thức failedOrderDoesNotReduceInventory](../../../petshopsalepoint/src/test/java/org/example/order/OrderFlowAndHistoryMySqlIT.java#L140)
 
 [LT-61](minh-chung/OrderFlowAndHistoryMySqlIT.txt)

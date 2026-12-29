@@ -62,6 +62,12 @@ class AccountSecurityMySqlIT extends AccountSecurityTest {
         }
     }
 
+    /**
+     * TV3-09 – Tài khoản và mật khẩu trên MySQL (FR-01, FR-02).
+     * Truy vấn MySQL phải trả về đúng ba tài khoản mẫu đang hoạt động, đúng vai trò và mật khẩu băm BCrypt
+     * khớp dữ liệu thử.
+     * D04: MySQL LT-53.
+     */
     @Test
     void verifyMySqlAccountsAndPasswordEncoding(@Autowired JdbcTemplate jdbc, @Autowired PasswordEncoder encoder)
             throws SQLException {
