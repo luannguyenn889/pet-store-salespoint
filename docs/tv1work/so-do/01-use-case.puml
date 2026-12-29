@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+title Sơ đồ Use Case tổng quan — Cửa hàng Đồ dùng Thú cưng
+left to right direction
+skinparam dpi 150
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 95
+
+actor "Người dùng" as User
+actor "Quản lý cửa hàng" as Manager
+actor "Nhân viên bán hàng" as Staff
+
+User <|-- Manager
+User <|-- Staff
+
+rectangle "Hệ thống Quản lý Bán hàng Đồ dùng Thú cưng" {
+    usecase "Đăng nhập / Đăng xuất" as UC_Auth
+    usecase "Tra cứu lịch sử đơn hàng" as UC_Orders
+    usecase "Xem tồn kho và nhập hàng" as UC_Inventory
+    usecase "Quản lý danh mục sản phẩm" as UC_Products
+    usecase "Bán hàng tại quầy" as UC_Sale
+
+    usecase "In hoặc lưu hóa đơn PDF" as UC_Print
+    usecase "Lọc theo loại thú cưng\nvà nhóm hàng" as UC_Filter
+    usecase "Kiểm tra tồn kho và hạn sử dụng" as UC_CheckStock
+    usecase "Tính tiền tự động tại máy chủ" as UC_Calc
+}
+
+User -- UC_Auth
+User -- UC_Orders
+Manager -- UC_Inventory
+Manager -- UC_Products
+Staff -- UC_Sale
+
+UC_Orders <.. UC_Print : <<extend>>
+UC_Products <.. UC_Filter : <<extend>>
+UC_Sale <.. UC_Filter : <<extend>>
+UC_Sale ..> UC_CheckStock : <<include>>
+UC_Sale ..> UC_Calc : <<include>>
+@enduml

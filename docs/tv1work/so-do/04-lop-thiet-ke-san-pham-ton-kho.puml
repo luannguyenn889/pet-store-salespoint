@@ -1,0 +1,121 @@
+@startuml
+!pragma layout smetana
+title Lớp sản phẩm và tồn kho
+hide empty members
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+
+class CatalogController {
+    +listProducts(...)
+    +createProduct(...)
+    +viewProduct(id)
+    +updateProduct(...)
+    +discontinueProduct(id)
+    +reactivateProduct(id)
+}
+
+class InventoryController {
+    +listInventory(...)
+    +showRestockForm(...)
+    +restock(...)
+}
+
+class CatalogService {
+    +searchProducts(...)
+    +createProduct(form) : PetProduct
+    +updateProduct(id, form) : PetProduct
+    +discontinueProduct(id) : PetProduct
+    +reactivateProduct(id) : PetProduct
+    +validateProductForSale(product)
+}
+
+class InventoryService {
+    +getAvailableCount(product) : int
+    +lockProductForStockUpdate(id)
+    +getInventoryViews(keyword)
+    +restock(productId, qty, note) : StockReceipt
+    +validateStockForCart(cart)
+}
+
+class PetProductSpecification {
+    +matchesKeyword(keyword)
+    +hasCategory(category)
+    +hasPetType(petType)
+    +hasActive(active)
+}
+
+interface PetProductCatalog {
+    +findBySkuIgnoreCase(sku)
+    +findByActiveTrue()
+    +findForStockUpdate(id)
+}
+
+interface StockReceiptRepository {
+    +findAllByOrderByCreatedAtDescIdDesc()
+    +findByProductIdOrderByCreatedAtDescIdDesc(id)
+}
+
+class PetProduct {
+    -sku : String
+    -productCategory : ProductCategory
+    -petType : PetType
+    -expiryDate : LocalDate
+    -active : boolean
+    +isExpired(today) : boolean
+    +discontinue()
+    +reactivate()
+}
+
+class StockReceipt {
+    -productSku : String
+    -productName : String
+    -quantityAdded : int
+    -performedBy : String
+    -createdAt : LocalDateTime
+    -note : String
+}
+
+abstract class Product <<Salespoint>> {
+    +getId()
+    +getName()
+    +getPrice()
+}
+
+interface Catalog <<Salespoint>> {
+    +save(entity)
+    +findAll()
+}
+
+interface UniqueInventory <<Salespoint>> {
+    +findByProduct(product)
+    +save(item)
+}
+
+class UniqueInventoryItem <<Salespoint>> {
+    +getQuantity()
+    +increaseQuantity(qty)
+}
+
+CatalogController -down-> CatalogService
+InventoryController -down-> InventoryService
+
+CatalogService ..> PetProductSpecification
+CatalogService -down-> PetProductCatalog
+CatalogService --> UniqueInventory
+
+InventoryService --> PetProductCatalog
+InventoryService -down-> UniqueInventory
+InventoryService -down-> StockReceiptRepository
+
+PetProductCatalog --|> Catalog
+PetProductCatalog ..> PetProduct
+PetProduct --|> Product
+
+UniqueInventory ..> UniqueInventoryItem
+StockReceiptRepository ..> StockReceipt
+
+note bottom of UniqueInventory #F1F1F1
+    Nhập kho chạy trong một giao dịch:
+    tăng tồn UniqueInventory và lưu StockReceipt.
+end note
+@enduml

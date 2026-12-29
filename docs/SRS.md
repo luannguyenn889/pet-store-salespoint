@@ -163,7 +163,7 @@ Hệ thống phải hỗ trợ đầy đủ:
 | Mã Use Case | Tên Use Case | Tác nhân | Mô tả ngắn |
 | :---: | :--- | :--- | :--- |
 | **UC-01** | Đăng nhập / Đăng xuất | Quản lý, Nhân viên | Xác thực người dùng và quản lý phiên làm việc |
-| **UC-02** | Quản lý danh mục sản phẩm | Quản lý | Xem, tìm kiếm, thêm, cập nhật và ngừng kinh doanh sản phẩm |
+| **UC-02** | Quản lý danh mục sản phẩm | Quản lý | Xem, tìm kiếm, thêm, cập nhật, ngừng kinh doanh và mở bán lại sản phẩm |
 | **UC-03** | Nhập hàng | Quản lý | Ghi nhận phiếu nhập và cập nhật tăng tồn kho |
 | **UC-04** | Bán hàng | Nhân viên | Tìm sản phẩm, lập giỏ hàng, tính tiền, thanh toán mô phỏng và trừ tồn kho |
 | **UC-05** | Tra cứu đơn hàng | Quản lý, Nhân viên | Xem danh sách và chi tiết lịch sử đơn hàng theo phân quyền |
@@ -172,40 +172,43 @@ Hệ thống phải hỗ trợ đầy đủ:
 
 ```plantuml
 @startuml UseCaseDiagram
+!pragma layout smetana
 left to right direction
 skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 95
 
-actor "Nhân viên bán hàng\n(ROLE_STAFF)" as Staff
-actor "Quản lý cửa hàng\n(ROLE_MANAGER)" as Manager
+actor "Người dùng" as User
+actor "Quản lý cửa hàng" as Manager
+actor "Nhân viên bán hàng" as Staff
+
+User <|-- Manager
+User <|-- Staff
 
 rectangle "Hệ thống Quản lý Bán hàng Đồ dùng Thú cưng" {
-    usecase "UC-01: Đăng nhập / Đăng xuất" as UC01
-    usecase "UC-02: Quản lý danh mục sản phẩm" as UC02
-    usecase "UC-03: Nhập hàng" as UC03
-    usecase "UC-04: Bán hàng" as UC04
-    usecase "UC-05: Tra cứu đơn hàng" as UC05
+    usecase "Đăng nhập / Đăng xuất" as UC_Auth
+    usecase "Tra cứu lịch sử đơn hàng" as UC_Orders
+    usecase "Xem tồn kho và nhập hàng" as UC_Inventory
+    usecase "Quản lý danh mục sản phẩm" as UC_Products
+    usecase "Bán hàng tại quầy" as UC_Sale
 
-    usecase "Kiểm tra tồn kho &\nhạn sử dụng" as UC_CheckStock
-    usecase "Tính tiền tự động" as UC_Calc
-    usecase "EX-04: Lọc sản phẩm\ntheo loại thú cưng" as EX04
-    usecase "EX-07: In hóa đơn" as EX07
+    usecase "In hoặc lưu hóa đơn PDF" as UC_Print
+    usecase "Lọc theo loại thú cưng\nvà nhóm hàng" as UC_Filter
+    usecase "Kiểm tra tồn kho và hạn sử dụng" as UC_CheckStock
+    usecase "Tính tiền tự động tại máy chủ" as UC_Calc
 }
 
-Staff -- UC01
-Staff -- UC04
-Staff -- UC05
+User -- UC_Auth
+User -- UC_Orders
+Manager -- UC_Inventory
+Manager -- UC_Products
+Staff -- UC_Sale
 
-Manager -- UC01
-Manager -- UC02
-Manager -- UC03
-Manager -- UC05
-
-UC04 ..> UC_CheckStock : <<include>>
-UC04 ..> UC_Calc : <<include>>
-
-UC04 <.. EX04 : <<extend>>
-UC02 <.. EX04 : <<extend>>
-UC05 <.. EX07 : <<extend>>
+UC_Orders <.. UC_Print : <<extend>>
+UC_Products <.. UC_Filter : <<extend>>
+UC_Sale <.. UC_Filter : <<extend>>
+UC_Sale ..> UC_CheckStock : <<include>>
+UC_Sale ..> UC_Calc : <<include>>
 @enduml
 ```
 
@@ -243,12 +246,12 @@ UC05 <.. EX07 : <<extend>>
 | **Tên Use Case** | Quản lý danh mục sản phẩm |
 | **Mã Use Case** | `UC-02` |
 | **Tác nhân chính** | Quản lý cửa hàng (`ROLE_MANAGER`) |
-| **Mục tiêu** | Thêm mới, cập nhật thông tin sản phẩm đồ dùng thú cưng hoặc ngừng kinh doanh sản phẩm không xóa mất lịch sử. |
+| **Mục tiêu** | Thêm mới, cập nhật thông tin sản phẩm đồ dùng thú cưng, ngừng kinh doanh (không xóa mất lịch sử) hoặc mở bán lại sản phẩm khi cần. |
 | **Tiền điều kiện** | Quản lý đã đăng nhập với vai trò `ROLE_MANAGER`. |
 | **Sự kiện kích hoạt** | Quản lý truy cập trang **Quản lý sản phẩm**. |
-| **Luồng sự kiện chính** | 1. Hệ thống hiển thị toàn bộ danh mục sản phẩm (cả đang bán và ngừng kinh doanh).<br>2. Quản lý chọn **Thêm sản phẩm** (hoặc **Chỉnh sửa** trên một sản phẩm có sẵn).<br>3. Quản lý nhập/cập nhật: mã SKU, tên sản phẩm, giá bán (`> 0`), nhóm hàng (`FOOD/TOY/ACCESSORY`), loại thú cưng, trọng lượng tịnh (gram), hạn sử dụng (nếu là `FOOD`).<br>4. Hệ thống kiểm tra quyền `ROLE_MANAGER`, kiểm tra SKU không trùng và giá bán/trọng lượng hợp lệ.<br>5. Hệ thống lưu `PetProduct` (và khởi tạo `UniqueInventoryItem` với tồn kho `0` nếu là sản phẩm mới).<br>6. Nếu muốn ngừng bán một sản phẩm, quản lý chọn **Ngừng kinh doanh** → hệ thống chuyển `active = false`. |
-| **Luồng thay thế và ngoại lệ** | **4a.** Mã SKU bị trùng hoặc giá bán `<= 0`: hệ thống báo lỗi validation và không lưu.<br>**4b.** Nhóm `FOOD` nhưng để trống hạn sử dụng: hệ thống yêu cầu nhập hạn sử dụng.<br>**4c.** Tài khoản `STAFF` cố truy cập chức năng thêm/sửa/ngừng bán: máy chủ trả về HTTP `403 Forbidden`. |
-| **Hậu điều kiện** | Danh mục sản phẩm được cập nhật chính xác; sản phẩm ngừng kinh doanh vẫn giữ nguyên dữ liệu để phục vụ tra cứu đơn hàng cũ. |
+| **Luồng sự kiện chính** | 1. Hệ thống hiển thị toàn bộ danh mục sản phẩm (cả đang bán và ngừng kinh doanh); hỗ trợ tìm kiếm theo tên/SKU và lọc theo loại thú cưng, nhóm hàng (`EX-04`).<br>2. Quản lý chọn **Thêm sản phẩm** (hoặc **Sửa** trên một sản phẩm có sẵn).<br>3. Quản lý nhập/cập nhật: mã SKU, tên sản phẩm, giá bán (`> 0`), nhóm hàng (`FOOD/TOY/ACCESSORY`), loại thú cưng, trọng lượng tịnh (gram), hạn sử dụng (bắt buộc với `FOOD`).<br>4. Hệ thống kiểm tra quyền `ROLE_MANAGER`, kiểm tra SKU không trùng và giá bán/trọng lượng hợp lệ.<br>5. Hệ thống lưu `PetProduct` (và khởi tạo `UniqueInventoryItem` với tồn kho `0` nếu là sản phẩm mới).<br>6. Nếu muốn ngừng bán một sản phẩm đang bán, quản lý chọn **Ngừng bán** và xác nhận → hệ thống gọi `discontinue()` chuyển `active = false`.<br>7. Nếu muốn kinh doanh trở lại một sản phẩm đang ngừng bán, quản lý chọn **Bán lại** và xác nhận → hệ thống gọi `reactivate()` chuyển `active = true` và gỡ nhãn ngừng bán. |
+| **Luồng thay thế và ngoại lệ** | **4a.** Mã SKU bị trùng hoặc giá bán `<= 0`: hệ thống báo lỗi validation và không lưu.<br>**4b.** Nhóm `FOOD` nhưng để trống hạn sử dụng: hệ thống yêu cầu nhập hạn sử dụng.<br>**4c.** Tài khoản `STAFF` cố truy cập chức năng thêm/sửa/ngừng bán/bán lại: máy chủ trả về HTTP `403 Forbidden`. |
+| **Hậu điều kiện** | Danh mục sản phẩm được cập nhật chính xác; sản phẩm ngừng kinh doanh vẫn giữ nguyên dữ liệu để phục vụ tra cứu đơn hàng cũ và có thể mở bán lại khi cần. |
 
 ---
 
@@ -548,12 +551,15 @@ package "Pet Shop Application (Nhóm phát triển)" {
         -expiryDate : LocalDate
         -active : boolean
         +isExpired(today : LocalDate) : boolean
+        +isSellable(today : LocalDate) : boolean
         +discontinue() : void
+        +reactivate() : void
     }
 
     interface PetProductCatalog {
         +findByActiveTrue() : List<PetProduct>
-        +findBySku(sku : String) : Optional<PetProduct>
+        +findBySkuIgnoreCase(sku : String) : Optional<PetProduct>
+        +findForStockUpdate(id : ProductIdentifier) : Optional<PetProduct>
     }
 
     class StockReceipt {

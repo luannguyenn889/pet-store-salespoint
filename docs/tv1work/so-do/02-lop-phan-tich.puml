@@ -1,0 +1,97 @@
+@startuml
+!pragma layout smetana
+title Sơ đồ lớp phân tích (Analysis Class Diagram)
+hide empty members
+skinparam dpi 150
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+enum ProductCategory {
+    FOOD : Thức ăn
+    TOY : Đồ chơi
+    ACCESSORY : Phụ kiện
+}
+
+enum PetType {
+    DOG : Chó
+    CAT : Mèo
+    BIRD : Chim
+    FISH : Cá
+    SMALL_PET : Thú nhỏ
+    ALL : Dùng chung
+}
+
+enum PaymentType {
+    CASH : Tiền mặt
+    BANK_TRANSFER : Chuyển khoản
+    CARD : Thẻ
+}
+
+class UserAccount {
+    {field} tên đăng nhập
+    {field} vai trò
+    {field} trạng thái kích hoạt
+}
+
+class PetProduct {
+    {field} mã SKU
+    {field} tên sản phẩm
+    {field} giá bán
+    {field} khối lượng tịnh
+    {field} hạn sử dụng
+    {field} đang kinh doanh
+    --
+    kiểm tra hết hạn()
+    ngừng kinh doanh()
+    mở bán lại()
+}
+
+class InventoryItem {
+    {field} số lượng tồn
+    --
+    tăng tồn kho()
+    giảm tồn kho()
+}
+
+class StockReceipt {
+    {field} số lượng nhập
+    {field} thời gian nhập
+    {field} người nhập
+    {field} ghi chú
+}
+
+class Cart {
+    {field} tổng tiền giỏ
+}
+
+class CartItem {
+    {field} số lượng mua
+    {field} thành tiền dòng
+}
+
+class Order {
+    {field} thời gian tạo
+    {field} trạng thái đơn
+    {field} tổng tiền đơn
+}
+
+class OrderLine {
+    {field} tên sản phẩm lúc bán
+    {field} đơn giá lúc bán
+    {field} số lượng bán
+}
+
+UserAccount "1" -- "0..*" Order
+UserAccount "1" -- "0..*" StockReceipt
+Order "1" *-- "1..*" OrderLine
+Order --> PaymentType
+OrderLine "0..*" --> "1" PetProduct
+
+Cart "1" *-- "0..*" CartItem
+CartItem "0..*" --> "1" PetProduct
+
+PetProduct "1" -- "1" InventoryItem
+PetProduct "1" -- "0..*" StockReceipt
+PetProduct --> ProductCategory
+PetProduct --> PetType
+@enduml

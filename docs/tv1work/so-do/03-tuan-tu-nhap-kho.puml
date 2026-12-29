@@ -1,0 +1,47 @@
+@startuml
+title UC-03 · Nhập hàng vào kho
+hide footbox
+skinparam dpi 150
+
+actor "Quản lý" as Manager
+participant "Spring Security" as Security
+boundary "Tồn kho và\nnhập hàng" as UI
+control "Inventory\nService" as Service
+control "CurrentUser\nService" as CurrentUser
+participant "UniqueInventory\n(Salespoint)" as Inventory
+participant "StockReceipt\nRepository" as ReceiptRepo
+
+Manager -> Security : Gửi yêu cầu nhập hàng\n(sản phẩm, số lượng, ghi chú)
+
+alt Không có quyền Quản lý (ví dụ: Nhân viên)
+    Security --> Manager : Từ chối truy cập (403)
+else Có quyền Quản lý
+    Security -> UI : Cho phép xử lý
+    UI -> Service : restock(sản phẩm, số lượng, ghi chú)
+
+    alt Chưa chọn sản phẩm hoặc số lượng <= 0
+        Service --> UI : Báo lỗi số lượng không hợp lệ
+        UI --> Manager : Hiển thị lỗi, giữ nguyên tồn kho
+    else Dữ liệu hợp lệ
+        group Giao dịch nhập kho
+            Service -> Service : Khóa và tìm sản phẩm
+            Service -> Inventory : Tìm tồn kho hiện tại
+            Inventory --> Service : Trả về bản ghi tồn kho
+            Service -> Inventory : Cộng thêm số lượng và lưu lại
+            Service -> CurrentUser : Lấy tài khoản quản lý đang đăng nhập
+            CurrentUser --> Service : Tên đăng nhập quản lý
+            Service -> ReceiptRepo : Lưu phiếu nhập kho mới
+            ReceiptRepo --> Service : Đã lưu phiếu nhập
+        end
+
+        note right of Service
+          Nếu xảy ra lỗi giữa chừng,
+          cả tồn kho và phiếu nhập đều
+          được hoàn tác.
+        end note
+
+        Service --> UI : Trả về phiếu nhập vừa tạo
+        UI --> Manager : Hiển thị số tồn mới và thông báo thành công
+    end
+end
+@enduml

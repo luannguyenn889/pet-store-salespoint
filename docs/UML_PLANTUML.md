@@ -17,40 +17,43 @@ Tài liệu này cung cấp đầy đủ **6 sơ đồ UML** theo đúng yêu c�
 
 ```plantuml
 @startuml UseCaseDiagram
+!pragma layout smetana
 left to right direction
 skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 95
 
-actor "Nhân viên bán hàng\n(ROLE_STAFF)" as Staff
-actor "Quản lý cửa hàng\n(ROLE_MANAGER)" as Manager
+actor "Người dùng" as User
+actor "Quản lý cửa hàng" as Manager
+actor "Nhân viên bán hàng" as Staff
+
+User <|-- Manager
+User <|-- Staff
 
 rectangle "Hệ thống Quản lý Bán hàng Đồ dùng Thú cưng" {
-    usecase "UC-01: Đăng nhập / Đăng xuất" as UC01
-    usecase "UC-02: Quản lý danh mục sản phẩm" as UC02
-    usecase "UC-03: Nhập hàng" as UC03
-    usecase "UC-04: Bán hàng" as UC04
-    usecase "UC-05: Tra cứu đơn hàng" as UC05
+    usecase "Đăng nhập / Đăng xuất" as UC_Auth
+    usecase "Tra cứu lịch sử đơn hàng" as UC_Orders
+    usecase "Xem tồn kho và nhập hàng" as UC_Inventory
+    usecase "Quản lý danh mục sản phẩm" as UC_Products
+    usecase "Bán hàng tại quầy" as UC_Sale
 
-    usecase "Kiểm tra tồn kho &\nhạn sử dụng" as UC_CheckStock
-    usecase "Tính tiền tự động" as UC_Calc
-    usecase "EX-04: Lọc sản phẩm\ntheo loại thú cưng" as EX04
-    usecase "EX-07: In hóa đơn" as EX07
+    usecase "In hoặc lưu hóa đơn PDF" as UC_Print
+    usecase "Lọc theo loại thú cưng\nvà nhóm hàng" as UC_Filter
+    usecase "Kiểm tra tồn kho và hạn sử dụng" as UC_CheckStock
+    usecase "Tính tiền tự động tại máy chủ" as UC_Calc
 }
 
-Staff -- UC01
-Staff -- UC04
-Staff -- UC05
+User -- UC_Auth
+User -- UC_Orders
+Manager -- UC_Inventory
+Manager -- UC_Products
+Staff -- UC_Sale
 
-Manager -- UC01
-Manager -- UC02
-Manager -- UC03
-Manager -- UC05
-
-UC04 ..> UC_CheckStock : <<include>>
-UC04 ..> UC_Calc : <<include>>
-
-UC04 <.. EX04 : <<extend>>
-UC02 <.. EX04 : <<extend>>
-UC05 <.. EX07 : <<extend>>
+UC_Orders <.. UC_Print : <<extend>>
+UC_Products <.. UC_Filter : <<extend>>
+UC_Sale <.. UC_Filter : <<extend>>
+UC_Sale ..> UC_CheckStock : <<include>>
+UC_Sale ..> UC_Calc : <<include>>
 @enduml
 ```
 
@@ -357,12 +360,15 @@ package "Pet Shop Application (Nhóm phát triển)" {
         -expiryDate : LocalDate
         -active : boolean
         +isExpired(today : LocalDate) : boolean
+        +isSellable(today : LocalDate) : boolean
         +discontinue() : void
+        +reactivate() : void
     }
 
     interface PetProductCatalog {
         +findByActiveTrue() : List<PetProduct>
-        +findBySku(sku : String) : Optional<PetProduct>
+        +findBySkuIgnoreCase(sku : String) : Optional<PetProduct>
+        +findForStockUpdate(id : ProductIdentifier) : Optional<PetProduct>
     }
 
     class StockReceipt {
